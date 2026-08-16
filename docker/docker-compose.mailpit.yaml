@@ -1,0 +1,41 @@
+# Local-only mail catcher + optional API patches for registration without email codes.
+# Usage (from docker/):
+#   docker compose -f docker-compose.yaml -f docker-compose.mailpit.yaml up -d
+#   ./patches/apply-web-skip-register-code.sh
+#
+# Open http://localhost:8025 to read mail when verification is still enabled.
+# Set EMAIL_REGISTER_VERIFICATION_ENABLED=false in docker/.env to skip codes.
+
+services:
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "8025:8025" # Web UI
+      - "1025:1025" # SMTP
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    networks:
+      - default
+
+  api:
+    volumes:
+      - ./volumes/app/storage:/app/api/storage
+      - ./patches/api/configs/feature/__init__.py:/app/api/configs/feature/__init__.py:ro
+      - ./patches/api/services/account_service.py:/app/api/services/account_service.py:ro
+      - ./patches/api/controllers/console/auth/email_register.py:/app/api/controllers/console/auth/email_register.py:ro
+
+  worker:
+    volumes:
+      - ./volumes/app/storage:/app/api/storage
+      - ./patches/api/configs/feature/__init__.py:/app/api/configs/feature/__init__.py:ro
+      - ./patches/api/services/account_service.py:/app/api/services/account_service.py:ro
+      - ./patches/api/controllers/console/auth/email_register.py:/app/api/controllers/console/auth/email_register.py:ro
+
+  worker_beat:
+    volumes:
+      - ./volumes/app/storage:/app/api/storage
+      - ./patches/api/configs/feature/__init__.py:/app/api/configs/feature/__init__.py:ro
+      - ./patches/api/services/account_service.py:/app/api/services/account_service.py:ro
+      - ./patches/api/controllers/console/auth/email_register.py:/app/api/controllers/console/auth/email_register.py:ro

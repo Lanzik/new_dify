@@ -1542,6 +1542,10 @@ class LoginConfig(BaseSettings):
         description="whether to enable register",
         default=False,
     )
+    EMAIL_REGISTER_VERIFICATION_ENABLED: bool = Field(
+        description="whether new-user registration requires an email verification code",
+        default=True,
+    )
     ALLOW_CREATE_WORKSPACE: bool = Field(
         description="whether to enable create workspace",
         default=False,

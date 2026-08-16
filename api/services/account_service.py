@@ -753,16 +753,18 @@ class AccountService:
 
             raise EmailRegisterRateLimitExceededError(int(cls.email_register_rate_limiter.time_window / 60))
 
-        code, token = cls.generate_email_register_token(account_email)
-
         if account:
+            code, token = cls.generate_email_register_token(account_email)
             send_email_register_mail_task_when_account_exist.delay(
                 language=language,
                 to=account_email,
                 account_name=account.name,
             )
-
+        elif not dify_config.EMAIL_REGISTER_VERIFICATION_ENABLED:
+            # Skip mailbox verification: issue a register-phase token immediately.
+            _, token = cls.generate_email_register_token(account_email, additional_data={"phase": "register"})
         else:
+            code, token = cls.generate_email_register_token(account_email)
             send_email_register_mail_task.delay(
                 language=language,
                 to=account_email,

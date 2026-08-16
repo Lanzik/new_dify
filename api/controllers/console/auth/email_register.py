@@ -105,6 +105,8 @@ class EmailRegisterSendEmailApi(Resource):
             raise AccountInFreezeError()
 
         account = AccountService.get_account_by_email_with_case_fallback(req_data.email, session=db.session())
+        if account and not dify_config.EMAIL_REGISTER_VERIFICATION_ENABLED:
+            raise EmailAlreadyInUseError()
         token = AccountService.send_email_register_email(email=normalized_email, account=account, language=language)
         return {"result": "success", "data": token}
 
