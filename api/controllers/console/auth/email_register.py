@@ -166,8 +166,12 @@ class EmailRegisterResetApi(Resource):
         register_data = AccountService.get_email_register_data(args.token)
         if not register_data:
             raise InvalidTokenError()
-        # Must use token in reset phase
-        if register_data.get("phase", "") != "register":
+        # When email verification is disabled, any live register token is enough.
+        # Otherwise the token must be in the post-verification "register" phase.
+        if (
+            dify_config.EMAIL_REGISTER_VERIFICATION_ENABLED
+            and register_data.get("phase", "") != "register"
+        ):
             raise InvalidTokenError()
 
         # Revoke token to prevent reuse

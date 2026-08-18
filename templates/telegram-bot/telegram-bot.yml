@@ -1,0 +1,378 @@
+# Telegram Echo Bot — Dify workflow DSL (no Marketplace, no AI model)
+#
+# Flow: Telegram Update → parse → echo reply → sendMessage
+#
+# Import: Studio → Create → Import DSL → select this file
+
+app:
+  description: >
+    Simple Telegram echo bot. Receives a text message via webhook and replies
+    with the same text. No AI model and no Marketplace plugin required.
+  icon: 📢
+  icon_background: '#E8F3FF'
+  icon_type: emoji
+  mode: workflow
+  name: Telegram Echo Bot
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.6.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+    - id: env_telegram_bot_token
+      name: TELEGRAM_BOT_TOKEN
+      value: ''
+      value_type: secret
+      description: Bot token from @BotFather
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: trigger-webhook
+          targetType: code
+        id: webhook-to-parse
+        source: telegram_webhook
+        sourceHandle: source
+        target: parse_update
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: code
+          targetType: if-else
+        id: parse-to-if
+        source: parse_update
+        sourceHandle: source
+        target: has_text_gate
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: if-else
+          targetType: code
+        id: if-true-to-echo
+        source: has_text_gate
+        sourceHandle: 'true'
+        target: echo_reply
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: code
+          targetType: http-request
+        id: echo-to-send
+        source: echo_reply
+        sourceHandle: source
+        target: send_telegram
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: http-request
+          targetType: end
+        id: send-to-end
+        source: send_telegram
+        sourceHandle: source
+        target: end_ok
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: if-else
+          targetType: end
+        id: if-false-to-end
+        source: has_text_gate
+        sourceHandle: 'false'
+        target: end_skip
+        targetHandle: target
+        type: custom
+        zIndex: 0
+    nodes:
+      - data:
+          title: Telegram Webhook
+          type: trigger-webhook
+          desc: Copy this webhook URL and register it with Telegram setWebhook (public HTTPS).
+          webhook_url: ''
+          webhook_debug_url: ''
+          method: POST
+          content_type: application/json
+          headers: []
+          params: []
+          body: []
+          async_mode: true
+          status_code: 200
+          response_body: '{"ok":true}'
+          variables:
+            - variable: _webhook_raw
+              label: raw
+              value_type: object
+              value_selector: []
+              required: true
+          selected: false
+        height: 120
+        id: telegram_webhook
+        position:
+          x: 30
+          y: 280
+        positionAbsolute:
+          x: 30
+          y: 280
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 260
+      - data:
+          title: Parse Update
+          type: code
+          desc: Extract chat_id and text from the Telegram Update.
+          code_language: python3
+          code: |
+            def main(webhook_raw: dict) -> dict:
+                body = webhook_raw.get("body") or webhook_raw or {}
+                if not isinstance(body, dict):
+                    body = {}
+
+                msg = body.get("message") or body.get("edited_message") or {}
+                if not isinstance(msg, dict):
+                    msg = {}
+
+                chat = msg.get("chat") or {}
+                text = msg.get("text") or msg.get("caption") or ""
+                chat_id = chat.get("id")
+                has_text = bool(text) and chat_id is not None
+
+                return {
+                    "chat_id": str(chat_id) if chat_id is not None else "",
+                    "text": str(text),
+                    "has_text": "yes" if has_text else "no",
+                }
+          variables:
+            - variable: webhook_raw
+              value_selector:
+                - telegram_webhook
+                - _webhook_raw
+          outputs:
+            chat_id:
+              children: null
+              type: string
+            text:
+              children: null
+              type: string
+            has_text:
+              children: null
+              type: string
+          selected: false
+        height: 54
+        id: parse_update
+        position:
+          x: 340
+          y: 280
+        positionAbsolute:
+          x: 340
+          y: 280
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+      - data:
+          title: Has Text?
+          type: if-else
+          desc: Only echo real text messages.
+          cases:
+            - case_id: 'true'
+              id: 'true'
+              logical_operator: and
+              conditions:
+                - id: cond_has_text
+                  comparison_operator: is
+                  value: 'yes'
+                  varType: string
+                  variable_selector:
+                    - parse_update
+                    - has_text
+          selected: false
+        height: 126
+        id: has_text_gate
+        position:
+          x: 640
+          y: 260
+        positionAbsolute:
+          x: 640
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+      - data:
+          title: Echo Message
+          type: code
+          desc: Reply with the same text the user sent.
+          code_language: python3
+          code: |
+            import json
+
+            def main(text: str) -> dict:
+                # Pure echo — no AI
+                return {
+                    "reply_text": text,
+                    "reply_json": json.dumps(text),
+                }
+          variables:
+            - variable: text
+              value_selector:
+                - parse_update
+                - text
+          outputs:
+            reply_text:
+              children: null
+              type: string
+            reply_json:
+              children: null
+              type: string
+          selected: false
+        height: 54
+        id: echo_reply
+        position:
+          x: 940
+          y: 200
+        positionAbsolute:
+          x: 940
+          y: 200
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+      - data:
+          title: Send Telegram Message
+          type: http-request
+          desc: POST sendMessage to Telegram Bot API.
+          method: post
+          url: https://api.telegram.org/bot{{#env.TELEGRAM_BOT_TOKEN#}}/sendMessage
+          authorization:
+            type: no-auth
+            config: null
+          headers: Content-Type:application/json
+          params: ''
+          body:
+            type: json
+            data:
+              - id: telegram-send-body
+                type: text
+                value: |
+                  {
+                    "chat_id": "{{#parse_update.chat_id#}}",
+                    "text": {{#echo_reply.reply_json#}}
+                  }
+          timeout:
+            connect: 10
+            read: 30
+            write: 30
+            max_connect_timeout: 0
+            max_read_timeout: 0
+            max_write_timeout: 0
+          ssl_verify: true
+          retry_config:
+            retry_enabled: true
+            max_retries: 2
+            retry_interval: 200
+          variables: []
+          selected: false
+        height: 90
+        id: send_telegram
+        position:
+          x: 1240
+          y: 200
+        positionAbsolute:
+          x: 1240
+          y: 200
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+      - data:
+          title: Done
+          type: end
+          outputs:
+            - value_selector:
+                - echo_reply
+                - reply_text
+              value_type: string
+              variable: echoed
+            - value_selector:
+                - send_telegram
+                - body
+              value_type: string
+              variable: telegram_response
+          selected: false
+        height: 90
+        id: end_ok
+        position:
+          x: 1540
+          y: 200
+        positionAbsolute:
+          x: 1540
+          y: 200
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+      - data:
+          title: Skipped
+          type: end
+          outputs:
+            - value_selector:
+                - parse_update
+                - has_text
+              value_type: string
+              variable: skipped
+          selected: false
+        height: 90
+        id: end_skip
+        position:
+          x: 940
+          y: 420
+        positionAbsolute:
+          x: 940
+          y: 420
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.55
