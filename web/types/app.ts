@@ -451,6 +451,9 @@ export type App = {
   workflow_kind?: WorkflowKind | null
   /** ACL permission keys */
   permission_keys?: string[]
+  /** Workspace that owns this app (present when listing all workspaces) */
+  workspace_id?: string
+  workspace_name?: string
 }
 
 export type AppSSO = {

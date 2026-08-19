@@ -1002,6 +1002,8 @@ export const zAppDetailWithSite = z.object({
   updated_by: z.string().nullish(),
   use_icon_as_answer_icon: z.boolean().nullish(),
   workflow: zWorkflowPartial.nullish(),
+  workspace_id: z.string().nullish(),
+  workspace_name: z.string().nullish(),
 })
 
 /**
@@ -1028,6 +1030,8 @@ export const zAppDetail = z.object({
   updated_by: z.string().nullish(),
   use_icon_as_answer_icon: z.boolean().nullish(),
   workflow: zWorkflowPartial.nullish(),
+  workspace_id: z.string().nullish(),
+  workspace_name: z.string().nullish(),
 })
 
 /**
@@ -2355,6 +2359,8 @@ export const zAppPartial = z.object({
   updated_by: z.string().nullish(),
   use_icon_as_answer_icon: z.boolean().nullish(),
   workflow: zWorkflowPartial.nullish(),
+  workspace_id: z.string().nullish(),
+  workspace_name: z.string().nullish(),
 })
 
 /**
@@ -4227,6 +4233,8 @@ export const zAppPartialWritable = z.object({
   updated_by: z.string().nullish(),
   use_icon_as_answer_icon: z.boolean().nullish(),
   workflow: zWorkflowPartial.nullish(),
+  workspace_id: z.string().nullish(),
+  workspace_name: z.string().nullish(),
 })
 
 /**
@@ -4301,6 +4309,8 @@ export const zAppDetailWithSiteWritable = z.object({
   updated_by: z.string().nullish(),
   use_icon_as_answer_icon: z.boolean().nullish(),
   workflow: zWorkflowPartial.nullish(),
+  workspace_id: z.string().nullish(),
+  workspace_name: z.string().nullish(),
 })
 
 /**
@@ -4427,6 +4437,7 @@ export const zWorkflowCommentDetailWritable = z.object({
 })
 
 export const zGetAppsQuery = z.object({
+  all_workspaces: z.boolean().optional().default(false),
   creator_ids: z.array(z.string()).optional(),
   is_created_by_me: z.boolean().optional(),
   limit: z.int().gte(1).lte(100).optional().default(20),

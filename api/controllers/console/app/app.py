@@ -51,6 +51,7 @@ from libs.helper import build_icon_url, dump_response, to_timestamp
 from libs.login import login_required
 from models import Account, App, DatasetPermissionEnum, Workflow
 from models.model import IconType
+from services.account_service import TenantService
 from services.app_dsl_service import AppDslService
 from services.app_service import (
     AppListParams,
@@ -102,6 +103,7 @@ class AppListBaseQuery(BaseModel):
     tag_ids: list[str] | None = Field(default=None, description="Filter by tag IDs")
     creator_ids: list[str] | None = Field(default=None, description="Filter by creator account IDs")
     is_created_by_me: bool | None = Field(default=None, description="Filter by creator")
+    all_workspaces: bool = Field(default=False, description="List apps from all joined workspaces")
 
     @field_validator("tag_ids", mode="before")
     @classmethod
@@ -404,6 +406,8 @@ class AppPartial(AppResponseModel):
     app_id: str | None = None
     is_starred: bool = False
     maintainer: str | None = None
+    workspace_id: str | None = None
+    workspace_name: str | None = None
 
     @computed_field(return_type=str | None)  # type: ignore
     @property
@@ -529,12 +533,13 @@ def _enrich_app_list_items(session: Session, *, apps: Sequence[App], tenant_id: 
     workflow_capable_app_ids = [str(app.id) for app in apps if app.mode in {"workflow", "advanced-chat"}]
     draft_trigger_app_ids: set[str] = set()
     if workflow_capable_app_ids:
+        tenant_ids = {str(app.tenant_id) for app in apps}
         draft_workflows = (
             session.execute(
                 select(Workflow).where(
                     Workflow.version == Workflow.VERSION_DRAFT,
                     Workflow.app_id.in_(workflow_capable_app_ids),
-                    Workflow.tenant_id == tenant_id,
+                    Workflow.tenant_id.in_(tenant_ids),
                 )
             )
             .scalars()
@@ -639,6 +644,7 @@ class AppListApi(Resource):
             tag_ids=args.tag_ids,
             creator_ids=args.creator_ids,
             is_created_by_me=args.is_created_by_me,
+            all_workspaces=args.all_workspaces,
         )
 
         permissions = enterprise_rbac_service.RBACService.MyPermissions.get(
@@ -646,7 +652,7 @@ class AppListApi(Resource):
             current_user_id,
             session=session,
         )
-        if dify_config.RBAC_ENABLED:
+        if dify_config.RBAC_ENABLED and not args.all_workspaces:
             access_filter = resolve_app_access_filter(
                 str(current_tenant_id),
                 current_user_id,
@@ -655,9 +661,24 @@ class AppListApi(Resource):
             )
             access_filter.apply_to_params(params)
 
-        # get app list
         app_service = AppService()
-        app_pagination = app_service.get_paginate_apps(current_user_id, current_tenant_id, params, session)
+        tenant_name_map: dict[str, str] = {}
+        if args.all_workspaces:
+            account = session.get(Account, current_user_id)
+            if not account:
+                raise NotFound("Account not found.")
+            joined_tenants = TenantService.get_join_tenants(account, session=session)
+            tenant_ids = [str(tenant.id) for tenant in joined_tenants]
+            tenant_name_map = {str(tenant.id): tenant.name for tenant in joined_tenants}
+            app_pagination = app_service.get_paginate_apps_all_workspaces(
+                current_user_id,
+                tenant_ids,
+                params,
+                session,
+            )
+        else:
+            app_pagination = app_service.get_paginate_apps(current_user_id, current_tenant_id, params, session)
+
         if not app_pagination:
             response = AppPagination(page=args.page, limit=args.limit, total=0, has_more=False, data=[])
             return response.model_dump(mode="json"), 200
@@ -675,8 +696,20 @@ class AppListApi(Resource):
             pagination_model = pagination_model.model_copy(
                 update={
                     "data": [
-                        item.model_copy(update={"permission_keys": permission_keys_map.get(str(item.id), [])})
-                        for item in pagination_model.data
+                        item.model_copy(
+                            update={
+                                "permission_keys": permission_keys_map.get(str(item.id), []),
+                                **(
+                                    {
+                                        "workspace_id": str(app.tenant_id),
+                                        "workspace_name": tenant_name_map.get(str(app.tenant_id)),
+                                    }
+                                    if args.all_workspaces
+                                    else {}
+                                ),
+                            }
+                        )
+                        for item, app in zip(pagination_model.data, app_pagination.items, strict=True)
                     ]
                 }
             )

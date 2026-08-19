@@ -1,3 +1,7 @@
+networkTimeout: 300000
+fetchRetries: 5
+fetchRetryMintimeout: 20000
+fetchRetryMaxtimeout: 120000
 saveExact: true
 catalogMode: prefer
 dedupeDirectDeps: true

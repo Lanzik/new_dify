@@ -10,6 +10,7 @@ import Link from '@/next/link'
 import { AppSortFilter } from './app-sort-filter'
 import { AppTypeFilter } from './app-type-filter'
 import CreatorsFilter from './creators-filter'
+import { WorkspaceScopeFilter } from './workspace-scope-filter'
 
 type AppListQuery = NonNullable<GetAppsData['query']>
 type AppListSortBy = NonNullable<AppListQuery['sort_by']>
@@ -30,6 +31,9 @@ type AppListHeaderFiltersProps = {
   onImportDSL: () => void
   onOpenTagManagement: () => void
   showCreateButton: boolean
+  showWorkspaceScopeFilter?: boolean
+  allWorkspaces?: boolean
+  onAllWorkspacesChange?: (value: boolean) => void
   stepByStepTourCreateMenuOpen?: boolean
   stepByStepTourCreateMenuTarget?: string
   stepByStepTourCreateMenuHighlightPart?: string
@@ -51,6 +55,9 @@ export function AppListHeaderFilters({
   onImportDSL,
   onOpenTagManagement,
   showCreateButton,
+  showWorkspaceScopeFilter = false,
+  allWorkspaces = false,
+  onAllWorkspacesChange,
   stepByStepTourCreateMenuOpen,
   stepByStepTourCreateMenuTarget,
   stepByStepTourCreateMenuHighlightPart,
@@ -59,6 +66,9 @@ export function AppListHeaderFilters({
   return (
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+        {showWorkspaceScopeFilter && onAllWorkspacesChange ? (
+          <WorkspaceScopeFilter value={allWorkspaces} onChange={onAllWorkspacesChange} />
+        ) : null}
         <AppTypeFilter value={category} onChange={onCategoryChange} />
         <TagFilter
           type="app"

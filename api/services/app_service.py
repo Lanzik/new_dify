@@ -74,6 +74,7 @@ class AppListBaseParams(BaseModel):
 class AppListParams(AppListBaseParams):
     status: str | None = None
     openapi_visible: bool = False
+    all_workspaces: bool = False
 
 
 class StarredAppListParams(AppListBaseParams):
@@ -239,6 +240,74 @@ class AppService:
         return filters
 
     @staticmethod
+    def _build_app_list_filters_for_tenants(
+        user_id: str, tenant_ids: list[str], params: AppListBaseParams, session: Session
+    ) -> list[sa.ColumnElement[bool]] | None:
+        if not tenant_ids:
+            return None
+
+        filters: list[sa.ColumnElement[bool]] = [App.tenant_id.in_(tenant_ids), App.is_universal == False]
+
+        if params.mode == "workflow":
+            filters.append(App.mode == AppMode.WORKFLOW)
+        elif params.mode == "completion":
+            filters.append(App.mode == AppMode.COMPLETION)
+        elif params.mode == "chat":
+            filters.append(App.mode == AppMode.CHAT)
+        elif params.mode == "advanced-chat":
+            filters.append(App.mode == AppMode.ADVANCED_CHAT)
+        elif params.mode == "agent-chat":
+            filters.append(App.mode == AppMode.AGENT_CHAT)
+        elif params.mode == "agent":
+            filters.append(App.mode == AppMode.AGENT)
+            filters.append(
+                sa.exists()
+                .where(
+                    Agent.tenant_id == App.tenant_id,
+                    Agent.app_id == App.id,
+                    Agent.scope == AgentScope.ROSTER,
+                    Agent.source.in_(APP_BACKED_AGENT_SOURCES),
+                    Agent.status == AgentStatus.ACTIVE,
+                )
+                .correlate(App)
+            )
+        elif params.mode == "all":
+            filters.append(App.mode != AppMode.AGENT)
+
+        if isinstance(params, AppListParams):
+            if params.status:
+                filters.append(App.status == params.status)
+            if params.openapi_visible:
+                filters.append(App.enable_api.is_(True))
+
+        if params.is_created_by_me:
+            filters.append(App.created_by == user_id)
+        elif params.accessible_app_ids is not None:
+            accessible_filter: ColumnElement[bool] = App.id.in_(params.accessible_app_ids)
+            if params.include_own_apps:
+                accessible_filter = sa.or_(App.maintainer == user_id, accessible_filter)
+            filters.append(accessible_filter)
+        if params.creator_ids:
+            filters.append(App.created_by.in_(params.creator_ids))
+        if params.name:
+            from libs.helper import escape_like_pattern
+
+            name = params.name[:30]
+            escaped_name = escape_like_pattern(name)
+            filters.append(App.name.ilike(f"%{escaped_name}%", escape="\\"))
+        if params.tag_ids and len(params.tag_ids) > 0:
+            target_ids: list[str] = []
+            for tenant_id in tenant_ids:
+                ids = TagService.get_target_ids_by_tag_ids("app", tenant_id, params.tag_ids, session, match_all=True)
+                target_ids.extend(ids)
+            if target_ids:
+                filters.append(App.id.in_(target_ids))
+            else:
+                return None
+
+        return filters
+
+    @staticmethod
     def _build_app_list_order_by(sort_by: AppListSortBy) -> sa.ColumnElement[Any]:
         return {
             "last_modified": App.updated_at.desc(),
@@ -348,6 +417,42 @@ class AppService:
         )
         for app in app_models.items:
             app.is_starred = str(app.id) in starred_app_ids
+
+        return app_models
+
+    def get_paginate_apps_all_workspaces(
+        self,
+        user_id: str,
+        tenant_ids: list[str],
+        params: AppListParams,
+        session: Session,
+    ) -> PaginatedResult | None:
+        filters = self._build_app_list_filters_for_tenants(user_id, tenant_ids, params, session)
+        if not filters:
+            return None
+
+        order_by = self._build_app_list_order_by(params.sort_by)
+
+        app_models = paginate_query(
+            sa.select(App).where(*filters).order_by(order_by),
+            page=params.page,
+            per_page=params.limit,
+            session=session,
+        )
+
+        app_ids = [str(app.id) for app in app_models.items]
+        if app_ids:
+            starred_app_ids = set(
+                session.scalars(
+                    select(AppStar.app_id).where(
+                        AppStar.tenant_id.in_(tenant_ids),
+                        AppStar.account_id == user_id,
+                        AppStar.app_id.in_(app_ids),
+                    )
+                ).all()
+            )
+            for app in app_models.items:
+                app.is_starred = str(app.id) in starred_app_ids
 
         return app_models
 

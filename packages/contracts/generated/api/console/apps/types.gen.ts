@@ -50,6 +50,8 @@ export type AppDetailWithSite = {
   updated_by?: string | null
   use_icon_as_answer_icon?: boolean | null
   workflow?: WorkflowPartial | null
+  workspace_id?: string | null
+  workspace_name?: string | null
 }
 
 export type AppImportPayload = {
@@ -438,6 +440,8 @@ export type AppDetail = {
   updated_by?: string | null
   use_icon_as_answer_icon?: boolean | null
   workflow?: WorkflowPartial | null
+  workspace_id?: string | null
+  workspace_name?: string | null
 }
 
 export type AudioTranscriptResponse = {
@@ -1316,6 +1320,8 @@ export type AppPartial = {
   updated_by?: string | null
   use_icon_as_answer_icon?: boolean | null
   workflow?: WorkflowPartial | null
+  workspace_id?: string | null
+  workspace_name?: string | null
 }
 
 export type IconType = 'emoji' | 'image' | 'link'
@@ -3130,6 +3136,8 @@ export type AppDetailWithSiteWritable = {
   updated_by?: string | null
   use_icon_as_answer_icon?: boolean | null
   workflow?: WorkflowPartial | null
+  workspace_id?: string | null
+  workspace_name?: string | null
 }
 
 export type RecentAppListResponseWritable = {
@@ -3189,6 +3197,8 @@ export type AppPartialWritable = {
   updated_by?: string | null
   use_icon_as_answer_icon?: boolean | null
   workflow?: WorkflowPartial | null
+  workspace_id?: string | null
+  workspace_name?: string | null
 }
 
 export type AppDetailSiteResponseWritable = {
@@ -3288,6 +3298,7 @@ export type GetAppsData = {
   body?: never
   path?: never
   query?: {
+    all_workspaces?: boolean
     creator_ids?: Array<string>
     is_created_by_me?: boolean
     limit?: number

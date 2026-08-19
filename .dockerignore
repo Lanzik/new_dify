@@ -1,7 +1,15 @@
 **/node_modules
+!web/.next/standalone/node_modules
+!web/.next/standalone/web/node_modules
 **/.pnpm-store
-**/dist
-**/.next
+web/.next/cache
+web/.next/server
+web/.next/trace
+api/dist
+cli/dist
+packages/*/dist
+e2e/dist
+**/.turbo
 **/.turbo
 **/.cache
 **/__pycache__
@@ -10,6 +18,8 @@
 **/.ruff_cache
 .git
 .github
+docker/volumes
+docker/volumes/**
 *.md
 !web/README.md
 !api/README.md

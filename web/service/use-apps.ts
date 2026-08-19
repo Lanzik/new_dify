@@ -86,6 +86,8 @@ function normalizeAppListItem(app: AppPartial): App {
     has_draft_trigger: app.has_draft_trigger ?? undefined,
     workflow_kind: null,
     permission_keys: app.permission_keys,
+    workspace_id: app.workspace_id ?? undefined,
+    workspace_name: app.workspace_name ?? undefined,
   }
 }
 

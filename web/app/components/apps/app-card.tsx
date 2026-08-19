@@ -26,7 +26,7 @@ import {
 import { Field, FieldControl, FieldLabel } from '@langgenius/dify-ui/field'
 import { toast } from '@langgenius/dify-ui/toast'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@langgenius/dify-ui/tooltip'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { useAtomValue } from 'jotai'
 import { useCallback, useId, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -43,6 +43,7 @@ import {
 } from '@/app/components/step-by-step-tour/dropdown-menu'
 import { userProfileIdAtom } from '@/context/account-state'
 import { workspacePermissionKeysAtom } from '@/context/permission-state'
+import { currentWorkspaceIdAtom } from '@/context/workspace-state'
 import { useProviderContext } from '@/context/provider-context'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { AppCardTags } from '@/features/tag-management/components/app-card-tags'
@@ -54,6 +55,7 @@ import { useRouter } from '@/next/navigation'
 import { useGetUserCanAccessApp } from '@/service/access-control/use-app-access-control'
 import { copyApp, updateAppInfo } from '@/service/apps'
 import { fetchInstalledAppList } from '@/service/explore'
+import { consoleQuery } from '@/service/client'
 import { useDeleteAppMutation, useToggleAppStarMutation } from '@/service/use-apps'
 import { AppModeEnum } from '@/types/app'
 import { getRedirection, getRedirectionPath } from '@/utils/app-redirection'
@@ -106,6 +108,7 @@ const OPERATIONS_MENU_POPUP_CLASS_NAME = 'min-w-[216px]'
 
 type AppCardProps = {
   app: App
+  showWorkspaceBadge?: boolean
   onlineUsers?: WorkflowOnlineUser[]
   onRefresh?: () => void
   onOpenTagManagement?: () => void
@@ -825,6 +828,7 @@ export function AppCardActionBar({ app, onRefresh }: AppCardActionBarProps) {
 
 export function AppCard({
   app,
+  showWorkspaceBadge = false,
   onlineUsers = [],
   onRefresh,
   onOpenTagManagement = () => {},
@@ -836,10 +840,13 @@ export function AppCard({
   const { t } = useTranslation()
   const { data: systemFeatures } = useSuspenseQuery(systemFeaturesQueryOptions())
   const currentUserId = useAtomValue(userProfileIdAtom)
+  const currentWorkspaceId = useAtomValue(currentWorkspaceIdAtom)
   const workspacePermissionKeys = useAtomValue(workspacePermissionKeysAtom)
   const isRbacEnabled = systemFeatures.rbac_enabled
   const { onPlanInfoChanged } = useProviderContext()
   const { push } = useRouter()
+  const switchWorkspaceMutation = useMutation(consoleQuery.workspaces.switch.post.mutationOptions())
+  const [isSwitchingWorkspace, setIsSwitchingWorkspace] = useState(false)
 
   const [showEditModal, setShowEditModal] = useState(false)
   const [showDuplicateModal, setShowDuplicateModal] = useState(false)
@@ -1114,6 +1121,40 @@ export function AppCard({
   const appNameId = useId()
   const appDescriptionId = useId()
   const appHref = getRedirectionPath(app, maintainerPermissionOptions)
+  const handleAppLinkClick = useCallback(
+    async (event: MouseEvent<HTMLAnchorElement>) => {
+      if (
+        isPreviewOnly ||
+        !showWorkspaceBadge ||
+        !app.workspace_id ||
+        app.workspace_id === currentWorkspaceId
+      ) {
+        return
+      }
+
+      event.preventDefault()
+      if (isSwitchingWorkspace) return
+
+      setIsSwitchingWorkspace(true)
+      try {
+        await switchWorkspaceMutation.mutateAsync({ body: { tenant_id: app.workspace_id } })
+        globalThis.location.assign(`${globalThis.location.origin}${basePath}${appHref}`)
+      } catch {
+        toast.error(t(($) => $['actionMsg.modifiedUnsuccessfully'], { ns: 'common' }))
+        setIsSwitchingWorkspace(false)
+      }
+    },
+    [
+      app.workspace_id,
+      appHref,
+      currentWorkspaceId,
+      isPreviewOnly,
+      isSwitchingWorkspace,
+      showWorkspaceBadge,
+      switchWorkspaceMutation,
+      t,
+    ],
+  )
   const appCardClassName = cn(
     'inline-flex h-full w-full touch-manipulation flex-col overflow-hidden rounded-xl border-[0.5px] border-solid border-components-card-border bg-components-card-bg shadow-xs outline-hidden transition-shadow duration-200 ease-in-out',
     isPreviewOnly
@@ -1186,6 +1227,12 @@ export function AppCard({
         )}
       >
         <div className="flex min-w-0 flex-1 items-center gap-1 whitespace-nowrap">
+          {showWorkspaceBadge && app.workspace_name && (
+            <>
+              <div className="min-w-0 truncate">{app.workspace_name}</div>
+              <div className="shrink-0">·</div>
+            </>
+          )}
           {app.author_name && (
             <>
               <div className="min-w-0 truncate">{app.author_name}</div>
@@ -1224,6 +1271,7 @@ export function AppCard({
             data-step-by-step-tour-target={stepByStepTourCardTarget}
             data-step-by-step-tour-highlight-part={stepByStepTourCardHighlightPart}
             className={appCardClassName}
+            onClick={handleAppLinkClick}
           >
             {appCardContent}
           </Link>

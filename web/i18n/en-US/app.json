@@ -213,6 +213,8 @@
   "structOutput.structured": "Structured",
   "structOutput.structuredTip": "Structured Outputs is a feature that ensures the model will always generate responses that adhere to your supplied JSON Schema",
   "studio.allApps": "All Apps",
+  "studio.filters.allWorkspaces": "All workspaces",
+  "studio.filters.currentWorkspace": "This workspace",
   "studio.filters.creators": "Creators",
   "studio.filters.reset": "Reset",
   "studio.filters.searchCreators": "Search creator...",

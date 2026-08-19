@@ -74,7 +74,11 @@ function List({ controlRefreshList = 0, onCreateLearnDify, onTryLearnDify }: Pro
   } = useAppsQueryState()
   const [tagIDs, setTagIDs] = useState<string[]>([])
   const [sortBy, setSortBy] = useState<AppListSortBy>('last_modified')
+  const [allWorkspaces, setAllWorkspaces] = useState(true)
   const debouncedKeywords = useDebounce(keywords, { wait: APP_LIST_SEARCH_DEBOUNCE_MS })
+  const workspacesQuery = useQuery(consoleQuery.workspaces.get.queryOptions())
+  const hasMultipleWorkspaces = (workspacesQuery.data?.workspaces?.length ?? 0) > 1
+  const showAllWorkspaces = hasMultipleWorkspaces && allWorkspaces
   const containerRef = useRef<HTMLDivElement>(null)
   const [showTagManagementModal, setShowTagManagementModal] = useState(false)
   const [showNewAppTemplateDialog, setShowNewAppTemplateDialog] = useState(false)
@@ -110,11 +114,12 @@ function List({ controlRefreshList = 0, onCreateLearnDify, onTryLearnDify }: Pro
       limit: 30,
       name: debouncedKeywords,
       sort_by: sortBy,
+      ...(showAllWorkspaces ? { all_workspaces: true } : {}),
       ...(tagIDs.length ? { tag_ids: tagIDs } : {}),
       ...(creatorIDs.length ? { creator_ids: creatorIDs } : {}),
       ...(category !== 'all' ? { mode: category } : {}),
     }),
-    [category, creatorIDs, debouncedKeywords, sortBy, tagIDs],
+    [category, creatorIDs, debouncedKeywords, showAllWorkspaces, sortBy, tagIDs],
   )
 
   const {
@@ -331,6 +336,9 @@ function List({ controlRefreshList = 0, onCreateLearnDify, onTryLearnDify }: Pro
             onImportDSL={openCreateFromDSLModal}
             onOpenTagManagement={() => setShowTagManagementModal(true)}
             showCreateButton={canCreateApp}
+            showWorkspaceScopeFilter={hasMultipleWorkspaces}
+            allWorkspaces={allWorkspaces}
+            onAllWorkspacesChange={setAllWorkspaces}
             stepByStepTourCreateMenuOpen={
               activeStudioGuide ? shouldOpenStepByStepTourCreateMenu : undefined
             }
@@ -385,6 +393,7 @@ function List({ controlRefreshList = 0, onCreateLearnDify, onTryLearnDify }: Pro
                   <AppCard
                     key={app.id}
                     app={app}
+                    showWorkspaceBadge={showAllWorkspaces}
                     onlineUsers={workflowOnlineUsersMap[app.id] ?? []}
                     onRefresh={refreshAppLists}
                     onOpenTagManagement={() => setShowTagManagementModal(true)}
