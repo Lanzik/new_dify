@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "サブスクリプションを編集",
   "subscription.list.item.noUsed": "ワークフローで使用されていません",
   "subscription.list.item.usedByNum": "{{num}} ワークフローで使用中",
+  "subscription.list.item.triggerId": "トリガー ID: {{id}}",
   "subscription.list.tip": "サブスクリプション経由でイベントを受信",
   "subscription.listNum": "{{num}} サブスクリプション",
   "subscription.maxCount": "最大 {{num}} 件のサブスクリプション",

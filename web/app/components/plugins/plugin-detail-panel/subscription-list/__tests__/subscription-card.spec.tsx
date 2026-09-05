@@ -6,6 +6,16 @@ import SubscriptionCard from '../subscription-card'
 
 const mockRefetch = vi.fn()
 
+vi.mock('@/app/components/base/copy-feedback', () => ({
+  default: ({ content }: { content: string }) => {
+    const React = require('react')
+    return React.createElement('button', {
+      type: 'button',
+      'aria-label': `copy-${content}`,
+    }, 'copy')
+  },
+}))
+
 vi.mock('../use-subscription-list', () => ({
   useSubscriptionList: () => ({ refetch: mockRefetch }),
 }))
@@ -49,7 +59,7 @@ const createSubscription = (overrides: Partial<TriggerSubscription> = {}): Trigg
   provider: 'provider-1',
   credential_type: TriggerCredentialType.ApiKey,
   credentials: {},
-  endpoint: 'https://example.com',
+  endpoint: 'http://localhost/triggers/plugin/45e9bd3f-e98e-4e7e-9b72-87590340ce04',
   parameters: {},
   properties: {},
   workflows_in_use: 0,
@@ -61,11 +71,16 @@ beforeEach(() => {
 })
 
 describe('SubscriptionCard', () => {
-  it('should render subscription name and endpoint', () => {
+  it('should render subscription name, trigger id, and endpoint', () => {
     render(<SubscriptionCard data={createSubscription()} />)
 
     expect(screen.getByText('Subscription One'))!.toBeInTheDocument()
-    expect(screen.getByText('https://example.com'))!.toBeInTheDocument()
+    expect(
+      screen.getByText(/pluginTrigger\.subscription\.list\.item\.triggerId/),
+    )!.toBeInTheDocument()
+    expect(
+      screen.getByText('http://localhost/triggers/plugin/45e9bd3f-e98e-4e7e-9b72-87590340ce04'),
+    )!.toBeInTheDocument()
   })
 
   it('should render used-by text when workflows are present', () => {
@@ -91,8 +106,8 @@ describe('SubscriptionCard', () => {
   it('should open edit modal when edit action is clicked', () => {
     const { container } = render(<SubscriptionCard data={createSubscription()} />)
 
-    const editButton = container.querySelectorAll('button')[0]
-    fireEvent.click(editButton!)
+    // Actions order: copy, edit, delete
+    fireEvent.click(container.querySelectorAll('button')[1]!)
 
     expect(
       screen.getByText(/pluginTrigger\.subscription\.list\.item\.actions\.edit\.title/),

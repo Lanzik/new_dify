@@ -31,6 +31,53 @@ class OpenAPISpecDict(TypedDict):
 
 class ApiBasedToolSchemaParser:
     @staticmethod
+    def _swagger_parameter_to_property(parameter: dict[str, Any]) -> dict[str, Any]:
+        property_schema: dict[str, Any] = {}
+        if "type" in parameter:
+            property_schema["type"] = parameter["type"]
+        if "format" in parameter:
+            property_schema["format"] = parameter["format"]
+        if "enum" in parameter:
+            property_schema["enum"] = parameter["enum"]
+        if "default" in parameter:
+            property_schema["default"] = parameter["default"]
+        if parameter.get("type") == "array":
+            property_schema["items"] = parameter.get("items") or {"type": "string"}
+        if parameter.get("description"):
+            property_schema["description"] = parameter["description"]
+        return property_schema
+
+    @staticmethod
+    def _flatten_swagger_parameters_to_body_schema(parameters: list[dict[str, Any]]) -> dict[str, Any]:
+        properties: dict[str, Any] = {}
+        required: list[str] = []
+        for parameter in parameters:
+            location = parameter.get("in")
+            name = parameter.get("name", "")
+            if location in {"path", "header", "cookie"}:
+                continue
+            if location != "query" or name in {"token", "body"}:
+                continue
+            properties[name] = ApiBasedToolSchemaParser._swagger_parameter_to_property(parameter)
+            if parameter.get("required"):
+                required.append(name)
+        schema: dict[str, Any] = {
+            "type": "object",
+            "properties": properties,
+            "x-dify-assemble-dotted-keys": True,
+        }
+        if required:
+            schema["required"] = required
+        return schema
+
+    @staticmethod
+    def _should_flatten_post_body_from_get(get_parameters: list[dict[str, Any]]) -> bool:
+        return any(
+            parameter.get("in") == "query" and "." in str(parameter.get("name", ""))
+            for parameter in get_parameters
+        )
+
+    @staticmethod
     def parse_openapi_to_tool_bundle(
         openapi: Mapping[str, Any], extra_info: dict[str, Any] | None = None, warning: dict[str, Any] | None = None
     ) -> list[ApiToolBundle]:
@@ -38,15 +85,16 @@ class ApiBasedToolSchemaParser:
         extra_info = extra_info if extra_info is not None else {}
 
         # set description to extra_info
-        extra_info["description"] = openapi["info"].get("description", "")
+        extra_info["description"] = openapi.get("info", {}).get("description", "")
 
-        if len(openapi["servers"]) == 0:
+        servers = openapi.get("servers") or []
+        if len(servers) == 0:
             raise ToolProviderNotFoundError("No server found in the openapi yaml.")
 
-        server_url = openapi["servers"][0]["url"]
+        server_url = servers[0]["url"]
         request_env = request.headers.get("X-Request-Env") if has_request_context() else None
         if request_env:
-            matched_servers = [server["url"] for server in openapi["servers"] if server["env"] == request_env]
+            matched_servers = [server["url"] for server in servers if server.get("env") == request_env]
             server_url = matched_servers[0] if matched_servers else server_url
 
         # list all interfaces
@@ -297,7 +345,20 @@ class ApiBasedToolSchemaParser:
         # convert swagger to openapi
         info = swagger.get("info", {"title": "Swagger", "description": "Swagger", "version": "1.0.0"})
 
-        servers = swagger.get("servers", [])
+        servers = swagger.get("servers") or []
+        # Swagger 2.0 uses host / schemes / basePath — synthesize OpenAPI servers if missing.
+        if len(servers) == 0:
+            host = (swagger.get("host") or "").strip()
+            base_path = swagger.get("basePath") or ""
+            if base_path and not base_path.startswith("/"):
+                base_path = f"/{base_path}"
+            schemes = swagger.get("schemes") or ["https"]
+            scheme = schemes[0] if schemes else "https"
+            if host:
+                servers = [{"url": f"{scheme}://{host}{base_path}".rstrip("/") or f"{scheme}://{host}"}]
+            else:
+                # Dify still requires a server URL; caller can override in tool config.
+                servers = [{"url": "https://api.wemessenger.ir"}]
 
         if len(servers) == 0:
             raise ToolApiSchemaError("No server found in the swagger yaml.")
@@ -309,7 +370,7 @@ class ApiBasedToolSchemaParser:
                 "description": info.get("description", "Swagger"),
                 "version": info.get("version", "1.0.0"),
             },
-            "servers": swagger["servers"],
+            "servers": servers,
             "paths": {},
             "components": {"schemas": {}},
         }
@@ -335,17 +396,70 @@ class ApiBasedToolSchemaParser:
                     "operationId": operation["operationId"],
                     "summary": operation.get("summary", ""),
                     "description": operation.get("description", ""),
-                    "parameters": operation.get("parameters", []),
+                    "parameters": [],
                     "responses": operation.get("responses", {}),
                 }
 
-                if "requestBody" in operation:
+                # Swagger 2 body params → OpenAPI 3 requestBody; keep path/query/header params.
+                request_body_schema = None
+                for parameter in operation.get("parameters", []) or []:
+                    if parameter.get("in") == "body":
+                        request_body_schema = parameter.get("schema") or {"type": "object"}
+                    else:
+                        converted_openapi["paths"][path][method]["parameters"].append(parameter)
+
+                if request_body_schema is not None:
+                    converted_openapi["paths"][path][method]["requestBody"] = {
+                        "required": True,
+                        "content": {
+                            "application/json": {
+                                "schema": request_body_schema,
+                            }
+                        },
+                    }
+                elif "requestBody" in operation:
                     converted_openapi["paths"][path][method]["requestBody"] = operation["requestBody"]
+
+                if method == "post":
+                    get_operation = path_item.get("get")
+                    get_parameters = (get_operation or {}).get("parameters") or []
+                    if ApiBasedToolSchemaParser._should_flatten_post_body_from_get(get_parameters):
+                        flat_schema = ApiBasedToolSchemaParser._flatten_swagger_parameters_to_body_schema(
+                            get_parameters
+                        )
+                        converted_openapi["paths"][path][method]["requestBody"] = {
+                            "required": False,
+                            "content": {
+                                "application/json": {
+                                    "schema": flat_schema,
+                                }
+                            },
+                        }
+                        converted_openapi["paths"][path][method]["parameters"] = [
+                            parameter
+                            for parameter in converted_openapi["paths"][path][method]["parameters"]
+                            if parameter.get("in") == "path"
+                        ]
 
         # convert definitions
         if "definitions" in swagger:
             for name, definition in swagger["definitions"].items():
                 converted_openapi["components"]["schemas"][name] = definition
+
+        # Rewrite Swagger 2 #/definitions/... refs to OpenAPI 3 #/components/schemas/...
+        def _rewrite_refs(node: Any) -> Any:
+            if isinstance(node, dict):
+                if "$ref" in node and isinstance(node["$ref"], str):
+                    ref = node["$ref"]
+                    if ref.startswith("#/definitions/"):
+                        node["$ref"] = "#/components/schemas/" + ref[len("#/definitions/") :]
+                return {k: _rewrite_refs(v) for k, v in node.items()}
+            if isinstance(node, list):
+                return [_rewrite_refs(v) for v in node]
+            return node
+
+        converted_openapi["paths"] = _rewrite_refs(converted_openapi["paths"])
+        converted_openapi["components"] = _rewrite_refs(converted_openapi["components"])
 
         return converted_openapi
 
@@ -437,7 +551,7 @@ class ApiBasedToolSchemaParser:
             )
             schema_type = ApiProviderSchemaType.OPENAPI
             return openapi, schema_type
-        except ToolApiSchemaError as e:
+        except (ToolApiSchemaError, ToolProviderNotFoundError, KeyError, TypeError, ValueError) as e:
             openapi_error = e
 
         # openapi parse error, fallback to swagger
@@ -449,7 +563,7 @@ class ApiBasedToolSchemaParser:
             return ApiBasedToolSchemaParser.parse_openapi_to_tool_bundle(
                 converted_swagger, extra_info=extra_info, warning=warning
             ), schema_type
-        except ToolApiSchemaError as e:
+        except (ToolApiSchemaError, ToolProviderNotFoundError, KeyError, TypeError, ValueError) as e:
             swagger_error = e
         # swagger parse error, fallback to openai plugin
         try:
@@ -457,7 +571,7 @@ class ApiBasedToolSchemaParser:
                 json_dumps(loaded_content), extra_info=extra_info, warning=warning
             )
             return openapi_plugin, ApiProviderSchemaType.OPENAI_PLUGIN
-        except ToolNotSupportedError as e:
+        except (ToolNotSupportedError, ToolApiSchemaError, ToolProviderNotFoundError, KeyError, TypeError, ValueError) as e:
             # maybe it's not plugin at all
             openapi_plugin_error = e
 

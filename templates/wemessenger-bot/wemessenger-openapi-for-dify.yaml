@@ -1,0 +1,3111 @@
+openapi: 3.0.3
+info:
+  title: WeMessenger Bot API
+  description: WeMessenger Bot API for Dify Custom Tool (Swagger as Tool). Flattened from official swagger/models (v1.15.58).
+    Nested fields use dot notation (form.id, form.title, to.category, ...).
+  version: 1.15.58
+servers:
+- url: http://host.docker.internal:8765
+  description: Local mock
+- url: https://api.wemessenger.ir
+  description: Live API
+paths:
+  /v2/getWebviewAuthPublicKey:
+    post:
+      operationId: getWebviewAuthPublicKey
+      summary: '*
+
+        Get webview auth public key. there is no need authentication for this service, so there is no token in url'
+      description: url `/v2/getWebviewAuthPublicKey`
+      parameters: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {}
+              x-dify-assemble-dotted-keys: true
+  /v2/{token}/batchedSendMessage:
+    post:
+      operationId: batchedSendMessage
+      summary: '*
+
+        Send normal message via messenger, you can send message with Uid only [BATCHED MODE]'
+      description: url `/v2/{token}/batchedSendMessage`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/v1BatchedSendMessageReq'
+  /v2/{token}/batchedTrumpet:
+    post:
+      operationId: batchedTrumpet
+      summary: '*
+
+        @ultimate Ultimate bots can send send simple text message to specific phone number in messenger,
+
+        then if no user exist with this number, message will send with sms provider
+
+        You can setup your trumpet message [BATCHED MODE]'
+      description: url `/v2/{token}/batchedTrumpet`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {}
+              x-dify-assemble-dotted-keys: true
+  /v2/{token}/createPayment:
+    post:
+      operationId: createPayment
+      summary: '*
+
+        @unavailable Create payment via messenger - this action will create a payment request message and will send it to
+        user
+
+        Then bot will receive payment updates and if not available in that moment, bot can query on payment status'
+      description: url `/v2/{token}/createPayment`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to.category:
+                  type: string
+                  enum:
+                  - USER
+                  - SYSTEM
+                  - GROUP
+                  - CHANNEL
+                  - BOT
+                  - STORE
+                  - BROADCAST
+                  default: USER
+                  description: '* Category of entity.'
+                to.node:
+                  type: string
+                  description: '*
+
+                    Entity static id
+
+                    for example every user has its owns id with [UUID v4](#uuid) pattern
+
+                    00000000-0000-0000-0000-000000000000.'
+                to.session_id:
+                  type: string
+                  description: '*
+
+                    Entity dynamic id ([Unique identifier](#uuid))
+
+                    Some entities has dynamic entities too, like users, they have sessions like android
+
+                    samsung or PC sessions.
+
+                    so for each login we dedicate one sessionId to them. for eg. 00000000-0000-0000-0000-000000000000.'
+                amount:
+                  type: string
+                  format: int64
+                  description: '* Payment Request Amount.'
+                description:
+                  type: string
+                  description: '* Description.'
+                currency:
+                  type: string
+                  enum:
+                  - IRR
+                  default: IRR
+                  description: '* @optional Three-letter ISO 4217 currency code default is Rls.'
+                required_payment_identity_info.is_address_required:
+                  type: boolean
+                required_payment_identity_info.is_post_code_required:
+                  type: boolean
+                required_payment_identity_info.is_national_code_required:
+                  type: boolean
+                expire_at:
+                  type: string
+                  format: int64
+                  description: '* Maximum different with current time is 12 Hours.'
+              x-dify-assemble-dotted-keys: true
+  /v2/{token}/deleteMessage:
+    post:
+      operationId: deleteMessage
+      summary: '*
+
+        Delete message in messenger
+
+        if your message id was invalid or message was not sent via bot itself, this action will be ignored and may cause starting
+        security
+
+        investigation on your bot, so be careful'
+      description: url `/v2/{token}/editMessage`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                room.category:
+                  type: string
+                  enum:
+                  - USER
+                  - SYSTEM
+                  - GROUP
+                  - CHANNEL
+                  - BOT
+                  - STORE
+                  - BROADCAST
+                  default: USER
+                  description: '* Category of entity.'
+                room.node:
+                  type: string
+                  description: '*
+
+                    Entity static id
+
+                    for example every user has its owns id with [UUID v4](#uuid) pattern
+
+                    00000000-0000-0000-0000-000000000000.'
+                room.session_id:
+                  type: string
+                  description: '*
+
+                    Entity dynamic id ([Unique identifier](#uuid))
+
+                    Some entities has dynamic entities too, like users, they have sessions like android
+
+                    samsung or PC sessions.
+
+                    so for each login we dedicate one sessionId to them. for eg. 00000000-0000-0000-0000-000000000000.'
+                message_id:
+                  type: string
+                  format: int64
+                  description: '* Message ID, this is different from message packet_id. you can receive message_id in `Ack
+                    Updates` or in some callbacks.'
+              x-dify-assemble-dotted-keys: true
+  /v2/{token}/editMessage:
+    post:
+      operationId: editMessage
+      summary: '*
+
+        Edit message in messenger
+
+        if your message id was invalid or message was not sent via bot itself, this action will be ignored and may cause starting
+        security
+
+        investigation on your bot, so be careful'
+      description: url `/v2/{token}/editMessage`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                room.category:
+                  type: string
+                  enum:
+                  - USER
+                  - SYSTEM
+                  - GROUP
+                  - CHANNEL
+                  - BOT
+                  - STORE
+                  - BROADCAST
+                  default: USER
+                  description: '* Category of entity.'
+                room.node:
+                  type: string
+                  description: '*
+
+                    Entity static id
+
+                    for example every user has its owns id with [UUID v4](#uuid) pattern
+
+                    00000000-0000-0000-0000-000000000000.'
+                room.session_id:
+                  type: string
+                  description: '*
+
+                    Entity dynamic id ([Unique identifier](#uuid))
+
+                    Some entities has dynamic entities too, like users, they have sessions like android
+
+                    samsung or PC sessions.
+
+                    so for each login we dedicate one sessionId to them. for eg. 00000000-0000-0000-0000-000000000000.'
+                message_id:
+                  type: string
+                  format: int64
+                  description: '* Message ID, this is different from message packet_id. you can receive message_id in `Ack
+                    Updates` or in some callbacks.'
+                message_markup.reply_keyboard_markup.one_time_keyboard:
+                  type: boolean
+                  description: Pass *`true`*, if you want keyboard will preserve for next messages until you change or remove
+                    it. There is no guarantee for showing keyboard to user even in short time.
+                message_markup.input_field_placeholder:
+                  type: string
+                  description: Input message placeholder.
+                message_markup.input_suggestions:
+                  type: array
+                  items:
+                    type: string
+                  description: All suggestions of texts to user, cannot be more than 5. message will not send until user's
+                    sending interaction.
+                message_markup.remove_reply_keyboard_markup:
+                  type: boolean
+                  description: Pass *`true`*, if you want disable reply keyboard markup. This is mutual exclusive with ReplyKeyboardMarkup
+                    and if you set both, ReplyKeyboardMarkup will be apply.
+                text.text:
+                  type: string
+                  description: 0-4096 Characters of [Markdown Formatted](#markdown-formatted).
+                file.uuid:
+                  type: string
+                  description: '* UUID of file in File Server.'
+                file.size:
+                  type: string
+                  format: int64
+                  description: '* Size in Bytes.'
+                file.type:
+                  type: string
+                  description: '* File Meme, image, audio, video.'
+                file.name:
+                  type: string
+                  description: '* File Name.'
+                file.caption:
+                  type: string
+                  description: '* 0-4096 Characters of File Caption to Show [Markdown Formatted](#markdown-formatted).'
+                file.width:
+                  type: integer
+                  format: int32
+                  description: '* @optional If file is a Media like video or image they had width.'
+                file.height:
+                  type: integer
+                  format: int32
+                  description: '* @optional If file is a Media like video or image they had height.'
+                file.duration:
+                  type: number
+                  format: double
+                  description: '* @optional If file is a video or audio they had duration field - milliseconds in double form.'
+                file.blur_hash:
+                  type: string
+                  description: '* @optional blur Hash of media - For more information see https://github.com/woltapp/blurhash.'
+                file.audio_waveform.version:
+                  type: integer
+                  format: int32
+                  description: The version number of the waveform data format. The version 1 and 2 data formats are described
+                    here. If the format changes in future, the version field will be incremented.
+                file.audio_waveform.channels:
+                  type: integer
+                  format: int32
+                  description: The number of waveform channels present (version 2 only).
+                file.audio_waveform.sample_rate:
+                  type: integer
+                  format: int32
+                  description: Sample rate of the original audio file (Hz).
+                file.audio_waveform.samples_per_pixel:
+                  type: integer
+                  format: int32
+                  description: Number of audio samples per waveform minimum/maximum pair.
+                file.audio_waveform.bits:
+                  type: integer
+                  format: int32
+                  description: Resolution of waveform data. May be either 8 or 16.
+                file.audio_waveform.length:
+                  type: integer
+                  format: int32
+                  description: Length of waveform data (number of minimum and maximum value pairs per channel).
+                file.audio_waveform.data:
+                  type: array
+                  items:
+                    type: integer
+                    format: int32
+                  description: Array of minimum and maximum waveform data points, interleaved. The example shows a two channel
+                    waveform data file. Depending on bits, each value may be in the range -128 to +127 or -32768 to +32767.
+                file.sign:
+                  type: string
+                  description: '* sign of file service.'
+                file.hash:
+                  type: string
+                  description: '* hash of file data.'
+                file.temp_link:
+                  type: string
+                  description: '* temp link - not usable in applications, it is just for bots.'
+                file.is_danger:
+                  type: boolean
+                file.sing_version:
+                  type: string
+                  format: int64
+                file.is_local:
+                  type: boolean
+                file.is_voice:
+                  type: boolean
+                sticker.file.uuid:
+                  type: string
+                  description: '* UUID of file in File Server.'
+                sticker.file.size:
+                  type: string
+                  format: int64
+                  description: '* Size in Bytes.'
+                sticker.file.type:
+                  type: string
+                  description: '* File Meme, image, audio, video.'
+                sticker.file.name:
+                  type: string
+                  description: '* File Name.'
+                sticker.file.caption:
+                  type: string
+                  description: '* 0-4096 Characters of File Caption to Show [Markdown Formatted](#markdown-formatted).'
+                sticker.file.width:
+                  type: integer
+                  format: int32
+                  description: '* @optional If file is a Media like video or image they had width.'
+                sticker.file.height:
+                  type: integer
+                  format: int32
+                  description: '* @optional If file is a Media like video or image they had height.'
+                sticker.file.duration:
+                  type: number
+                  format: double
+                  description: '* @optional If file is a video or audio they had duration field - milliseconds in double form.'
+                sticker.file.blur_hash:
+                  type: string
+                  description: '* @optional blur Hash of media - For more information see https://github.com/woltapp/blurhash.'
+                sticker.file.audio_waveform.version:
+                  type: integer
+                  format: int32
+                  description: The version number of the waveform data format. The version 1 and 2 data formats are described
+                    here. If the format changes in future, the version field will be incremented.
+                sticker.file.audio_waveform.channels:
+                  type: integer
+                  format: int32
+                  description: The number of waveform channels present (version 2 only).
+                sticker.file.audio_waveform.sample_rate:
+                  type: integer
+                  format: int32
+                  description: Sample rate of the original audio file (Hz).
+                sticker.file.audio_waveform.samples_per_pixel:
+                  type: integer
+                  format: int32
+                  description: Number of audio samples per waveform minimum/maximum pair.
+                sticker.file.audio_waveform.bits:
+                  type: integer
+                  format: int32
+                  description: Resolution of waveform data. May be either 8 or 16.
+                sticker.file.audio_waveform.length:
+                  type: integer
+                  format: int32
+                  description: Length of waveform data (number of minimum and maximum value pairs per channel).
+                sticker.file.audio_waveform.data:
+                  type: array
+                  items:
+                    type: integer
+                    format: int32
+                  description: Array of minimum and maximum waveform data points, interleaved. The example shows a two channel
+                    waveform data file. Depending on bits, each value may be in the range -128 to +127 or -32768 to +32767.
+                sticker.file.sign:
+                  type: string
+                  description: '* sign of file service.'
+                sticker.file.hash:
+                  type: string
+                  description: '* hash of file data.'
+                sticker.file.temp_link:
+                  type: string
+                  description: '* temp link - not usable in applications, it is just for bots.'
+                sticker.file.is_danger:
+                  type: boolean
+                sticker.file.sing_version:
+                  type: string
+                  format: int64
+                sticker.file.is_local:
+                  type: boolean
+                sticker.file.is_voice:
+                  type: boolean
+                sticker.emojis:
+                  type: array
+                  items:
+                    type: string
+                  description: '* Sticker related emojis.'
+                sticker.is_animated:
+                  type: boolean
+                  description: '* True, if the sticker is animated.'
+                sticker.is_video:
+                  type: boolean
+                  description: '* True, if the sticker is a video sticker.'
+                sticker.sticker_set_id:
+                  type: string
+                  description: '* [Unique identifier](#uuid) of the sticker set to which the sticker belongs.'
+                location.latitude:
+                  type: number
+                  format: double
+                  description: '* Latitude.'
+                location.longitude:
+                  type: number
+                  format: double
+                  description: '* Longitude.'
+                form.id:
+                  type: string
+                  description: Id of Form.
+                form.title:
+                  type: string
+                  description: Title of Form.
+                form.lock_after:
+                  type: string
+                  format: int64
+                  description: Lock after this [duration](#duration-epoch-time) from message [Time](#epoch-time).
+                form.fields:
+                  type: string
+                  description: 'JSON array of FormField objects (models.Form.fields). Example: [{"id":"name","text_field":{"placeholder":"Your
+                    name"}}]'
+                buttons.text:
+                  type: string
+                  description: Text witch will be shown above of buttons.
+                buttons.buttons:
+                  type: array
+                  items:
+                    type: string
+                buttons.lock_after:
+                  type: string
+                  format: int64
+                  description: Lock after this [duration](#duration-epoch-time) from message [Time](#epoch-time).
+                share_uid.uid.category:
+                  type: string
+                  enum:
+                  - USER
+                  - SYSTEM
+                  - GROUP
+                  - CHANNEL
+                  - BOT
+                  - STORE
+                  - BROADCAST
+                  default: USER
+                  description: '* Category of entity.'
+                share_uid.uid.node:
+                  type: string
+                  description: '*
+
+                    Entity static id
+
+                    for example every user has its owns id with [UUID v4](#uuid) pattern
+
+                    00000000-0000-0000-0000-000000000000.'
+                share_uid.uid.session_id:
+                  type: string
+                  description: '*
+
+                    Entity dynamic id ([Unique identifier](#uuid))
+
+                    Some entities has dynamic entities too, like users, they have sessions like android
+
+                    samsung or PC sessions.
+
+                    so for each login we dedicate one sessionId to them. for eg. 00000000-0000-0000-0000-000000000000.'
+                share_uid.phone_number:
+                  type: string
+                  description: '* @optional actual user contact phone number.'
+                share_uid.name:
+                  type: string
+                  description: '* @optional Multi user chat''s or user''s name.'
+                share_uid.join_token:
+                  type: string
+                  description: '* @optional group''s fields.'
+                share_private_data_request.data:
+                  type: string
+                  enum:
+                  - PHONE_NUMBER
+                  - USERNAME
+                  - EMAIL
+                  - NAME
+                  - LOCATION
+                  - FILE
+                  default: PHONE_NUMBER
+                  description: '* Type of Private Data.'
+                share_private_data_request.token:
+                  type: string
+                  description: '* Token if needed for bot.'
+                share_private_data_request.description:
+                  type: string
+                  description: '* Description on request - Will showing after clicking on permission button in dialog after
+                    client''s warning of private data access request.'
+                table.column_widths:
+                  type: array
+                  items:
+                    type: number
+                    format: double
+                  description: At most 5 items.
+                table.title:
+                  type: string
+              x-dify-assemble-dotted-keys: true
+  /v2/{token}/getAuthToken:
+    post:
+      operationId: getAuthToken
+      summary: '*
+
+        Get Jwt token for your bot, then you can use this JWT for sending file to file-server
+
+        This token will be valid for 15 minutes'
+      description: url `/v2/{token}/getAuthToken`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {}
+              x-dify-assemble-dotted-keys: true
+  /v2/{token}/getMe:
+    post:
+      operationId: getMe
+      summary: '*
+
+        Get Bot Information'
+      description: url `/v2/{token}/getMe`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  /v2/{token}/getPaymentInformation:
+    post:
+      operationId: getPaymentInformation
+      summary: '*
+
+        @unavailable Check a payment information'
+      description: url `/v2/{token}/getPaymentInformation`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payment_id:
+                  type: string
+                  description: '* Payment ID for Status Checking.'
+              x-dify-assemble-dotted-keys: true
+  /v2/{token}/sendMessage:
+    post:
+      operationId: sendMessage
+      summary: '*
+
+        Send normal message via messenger'
+      description: url `/v2/{token}/sendMessage`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to.category:
+                  type: string
+                  enum:
+                  - USER
+                  - SYSTEM
+                  - GROUP
+                  - CHANNEL
+                  - BOT
+                  - STORE
+                  - BROADCAST
+                  default: USER
+                  description: '* Category of entity.'
+                to.node:
+                  type: string
+                  description: '*
+
+                    Entity static id
+
+                    for example every user has its owns id with [UUID v4](#uuid) pattern
+
+                    00000000-0000-0000-0000-000000000000.'
+                to.session_id:
+                  type: string
+                  description: '*
+
+                    Entity dynamic id ([Unique identifier](#uuid))
+
+                    Some entities has dynamic entities too, like users, they have sessions like android
+
+                    samsung or PC sessions.
+
+                    so for each login we dedicate one sessionId to them. for eg. 00000000-0000-0000-0000-000000000000.'
+                phone_number.country_code:
+                  type: integer
+                  format: int32
+                  description: '* Phone number Country-Code like: 98.'
+                phone_number.national_number:
+                  type: string
+                  format: int64
+                  description: '* Actual phone number without first ZERO like: 9312345678.'
+                packet_id:
+                  type: string
+                  description: '* Packet Id - Better to use [Unique identifier](#uuid) - Return in Message Ack - if was too
+                    long, it will slice to separate pieces and each will be labeled part number suffix (eg. packet_id + _1
+                    ... _10).'
+                should_be_quiet:
+                  type: boolean
+                  description: '* Pass *`true`*, if you want client do not show notification or play any sound.'
+                message_markup.reply_keyboard_markup.one_time_keyboard:
+                  type: boolean
+                  description: Pass *`true`*, if you want keyboard will preserve for next messages until you change or remove
+                    it. There is no guarantee for showing keyboard to user even in short time.
+                message_markup.input_field_placeholder:
+                  type: string
+                  description: Input message placeholder.
+                message_markup.input_suggestions:
+                  type: array
+                  items:
+                    type: string
+                  description: All suggestions of texts to user, cannot be more than 5. message will not send until user's
+                    sending interaction.
+                message_markup.remove_reply_keyboard_markup:
+                  type: boolean
+                  description: Pass *`true`*, if you want disable reply keyboard markup. This is mutual exclusive with ReplyKeyboardMarkup
+                    and if you set both, ReplyKeyboardMarkup will be apply.
+                text.text:
+                  type: string
+                  description: 0-4096 Characters of [Markdown Formatted](#markdown-formatted).
+                file.uuid:
+                  type: string
+                  description: '* UUID of file in File Server.'
+                file.size:
+                  type: string
+                  format: int64
+                  description: '* Size in Bytes.'
+                file.type:
+                  type: string
+                  description: '* File Meme, image, audio, video.'
+                file.name:
+                  type: string
+                  description: '* File Name.'
+                file.caption:
+                  type: string
+                  description: '* 0-4096 Characters of File Caption to Show [Markdown Formatted](#markdown-formatted).'
+                file.width:
+                  type: integer
+                  format: int32
+                  description: '* @optional If file is a Media like video or image they had width.'
+                file.height:
+                  type: integer
+                  format: int32
+                  description: '* @optional If file is a Media like video or image they had height.'
+                file.duration:
+                  type: number
+                  format: double
+                  description: '* @optional If file is a video or audio they had duration field - milliseconds in double form.'
+                file.blur_hash:
+                  type: string
+                  description: '* @optional blur Hash of media - For more information see https://github.com/woltapp/blurhash.'
+                file.audio_waveform.version:
+                  type: integer
+                  format: int32
+                  description: The version number of the waveform data format. The version 1 and 2 data formats are described
+                    here. If the format changes in future, the version field will be incremented.
+                file.audio_waveform.channels:
+                  type: integer
+                  format: int32
+                  description: The number of waveform channels present (version 2 only).
+                file.audio_waveform.sample_rate:
+                  type: integer
+                  format: int32
+                  description: Sample rate of the original audio file (Hz).
+                file.audio_waveform.samples_per_pixel:
+                  type: integer
+                  format: int32
+                  description: Number of audio samples per waveform minimum/maximum pair.
+                file.audio_waveform.bits:
+                  type: integer
+                  format: int32
+                  description: Resolution of waveform data. May be either 8 or 16.
+                file.audio_waveform.length:
+                  type: integer
+                  format: int32
+                  description: Length of waveform data (number of minimum and maximum value pairs per channel).
+                file.audio_waveform.data:
+                  type: array
+                  items:
+                    type: integer
+                    format: int32
+                  description: Array of minimum and maximum waveform data points, interleaved. The example shows a two channel
+                    waveform data file. Depending on bits, each value may be in the range -128 to +127 or -32768 to +32767.
+                file.sign:
+                  type: string
+                  description: '* sign of file service.'
+                file.hash:
+                  type: string
+                  description: '* hash of file data.'
+                file.temp_link:
+                  type: string
+                  description: '* temp link - not usable in applications, it is just for bots.'
+                file.is_danger:
+                  type: boolean
+                file.sing_version:
+                  type: string
+                  format: int64
+                file.is_local:
+                  type: boolean
+                file.is_voice:
+                  type: boolean
+                sticker.file.uuid:
+                  type: string
+                  description: '* UUID of file in File Server.'
+                sticker.file.size:
+                  type: string
+                  format: int64
+                  description: '* Size in Bytes.'
+                sticker.file.type:
+                  type: string
+                  description: '* File Meme, image, audio, video.'
+                sticker.file.name:
+                  type: string
+                  description: '* File Name.'
+                sticker.file.caption:
+                  type: string
+                  description: '* 0-4096 Characters of File Caption to Show [Markdown Formatted](#markdown-formatted).'
+                sticker.file.width:
+                  type: integer
+                  format: int32
+                  description: '* @optional If file is a Media like video or image they had width.'
+                sticker.file.height:
+                  type: integer
+                  format: int32
+                  description: '* @optional If file is a Media like video or image they had height.'
+                sticker.file.duration:
+                  type: number
+                  format: double
+                  description: '* @optional If file is a video or audio they had duration field - milliseconds in double form.'
+                sticker.file.blur_hash:
+                  type: string
+                  description: '* @optional blur Hash of media - For more information see https://github.com/woltapp/blurhash.'
+                sticker.file.audio_waveform.version:
+                  type: integer
+                  format: int32
+                  description: The version number of the waveform data format. The version 1 and 2 data formats are described
+                    here. If the format changes in future, the version field will be incremented.
+                sticker.file.audio_waveform.channels:
+                  type: integer
+                  format: int32
+                  description: The number of waveform channels present (version 2 only).
+                sticker.file.audio_waveform.sample_rate:
+                  type: integer
+                  format: int32
+                  description: Sample rate of the original audio file (Hz).
+                sticker.file.audio_waveform.samples_per_pixel:
+                  type: integer
+                  format: int32
+                  description: Number of audio samples per waveform minimum/maximum pair.
+                sticker.file.audio_waveform.bits:
+                  type: integer
+                  format: int32
+                  description: Resolution of waveform data. May be either 8 or 16.
+                sticker.file.audio_waveform.length:
+                  type: integer
+                  format: int32
+                  description: Length of waveform data (number of minimum and maximum value pairs per channel).
+                sticker.file.audio_waveform.data:
+                  type: array
+                  items:
+                    type: integer
+                    format: int32
+                  description: Array of minimum and maximum waveform data points, interleaved. The example shows a two channel
+                    waveform data file. Depending on bits, each value may be in the range -128 to +127 or -32768 to +32767.
+                sticker.file.sign:
+                  type: string
+                  description: '* sign of file service.'
+                sticker.file.hash:
+                  type: string
+                  description: '* hash of file data.'
+                sticker.file.temp_link:
+                  type: string
+                  description: '* temp link - not usable in applications, it is just for bots.'
+                sticker.file.is_danger:
+                  type: boolean
+                sticker.file.sing_version:
+                  type: string
+                  format: int64
+                sticker.file.is_local:
+                  type: boolean
+                sticker.file.is_voice:
+                  type: boolean
+                sticker.emojis:
+                  type: array
+                  items:
+                    type: string
+                  description: '* Sticker related emojis.'
+                sticker.is_animated:
+                  type: boolean
+                  description: '* True, if the sticker is animated.'
+                sticker.is_video:
+                  type: boolean
+                  description: '* True, if the sticker is a video sticker.'
+                sticker.sticker_set_id:
+                  type: string
+                  description: '* [Unique identifier](#uuid) of the sticker set to which the sticker belongs.'
+                location.latitude:
+                  type: number
+                  format: double
+                  description: '* Latitude.'
+                location.longitude:
+                  type: number
+                  format: double
+                  description: '* Longitude.'
+                form.id:
+                  type: string
+                  description: Id of Form.
+                form.title:
+                  type: string
+                  description: Title of Form.
+                form.lock_after:
+                  type: string
+                  format: int64
+                  description: Lock after this [duration](#duration-epoch-time) from message [Time](#epoch-time).
+                form.fields:
+                  type: string
+                  description: 'JSON array of FormField objects (models.Form.fields). Example: [{"id":"name","text_field":{"placeholder":"Your
+                    name"}}]'
+                buttons.text:
+                  type: string
+                  description: Text witch will be shown above of buttons.
+                buttons.buttons:
+                  type: array
+                  items:
+                    type: string
+                buttons.lock_after:
+                  type: string
+                  format: int64
+                  description: Lock after this [duration](#duration-epoch-time) from message [Time](#epoch-time).
+                share_uid.uid.category:
+                  type: string
+                  enum:
+                  - USER
+                  - SYSTEM
+                  - GROUP
+                  - CHANNEL
+                  - BOT
+                  - STORE
+                  - BROADCAST
+                  default: USER
+                  description: '* Category of entity.'
+                share_uid.uid.node:
+                  type: string
+                  description: '*
+
+                    Entity static id
+
+                    for example every user has its owns id with [UUID v4](#uuid) pattern
+
+                    00000000-0000-0000-0000-000000000000.'
+                share_uid.uid.session_id:
+                  type: string
+                  description: '*
+
+                    Entity dynamic id ([Unique identifier](#uuid))
+
+                    Some entities has dynamic entities too, like users, they have sessions like android
+
+                    samsung or PC sessions.
+
+                    so for each login we dedicate one sessionId to them. for eg. 00000000-0000-0000-0000-000000000000.'
+                share_uid.phone_number:
+                  type: string
+                  description: '* @optional actual user contact phone number.'
+                share_uid.name:
+                  type: string
+                  description: '* @optional Multi user chat''s or user''s name.'
+                share_uid.join_token:
+                  type: string
+                  description: '* @optional group''s fields.'
+                share_private_data_request.data:
+                  type: string
+                  enum:
+                  - PHONE_NUMBER
+                  - USERNAME
+                  - EMAIL
+                  - NAME
+                  - LOCATION
+                  - FILE
+                  default: PHONE_NUMBER
+                  description: '* Type of Private Data.'
+                share_private_data_request.token:
+                  type: string
+                  description: '* Token if needed for bot.'
+                share_private_data_request.description:
+                  type: string
+                  description: '* Description on request - Will showing after clicking on permission button in dialog after
+                    client''s warning of private data access request.'
+                table.column_widths:
+                  type: array
+                  items:
+                    type: number
+                    format: double
+                  description: At most 5 items.
+                table.title:
+                  type: string
+                ttl:
+                  type: integer
+                  format: int32
+                  description: '* Time to live [duration](#duration-epoch-time) from message [time](#epoch-time) in milliseconds
+                    - Zero means no auto delete.'
+                expire_time:
+                  type: string
+                  format: int64
+                  description: '* Expiration [time](#epoch-time) in milliseconds - Zero means no expiration.'
+              x-dify-assemble-dotted-keys: true
+  /v2/{token}/setInfo:
+    post:
+      operationId: setInfo
+      summary: '*
+
+        Set name, description and commands of bot'
+      description: url `/v2/{token}/setInfo`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-document Bot Token - Ignore this in Body'
+        description: '* @ignore-in-document Bot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: '* Bot Name.'
+                description:
+                  type: string
+                  description: '* Bot Description.'
+                file_temporary_link_expiration_time:
+                  type: string
+                  format: int64
+                  description: '`7 days by default if you not set` - `Minimum time is 7 days` - Default file temporary link
+                    expiration time is 7 days for all file messages,
+
+                    but you can set up to 1 year for it [in milliseconds].'
+                can_be_add_in_groups_and_channels:
+                  type: boolean
+                  description: '* Pass *`true`*, if you want permit your bot to be added in groups and channels.'
+                webview_url:
+                  type: string
+                  description: '* webview url - will be shown in chat with bot itself (like keyboard or like pin messages
+                    single button).'
+              x-dify-assemble-dotted-keys: true
+  /v2/{token}/setWebhook:
+    post:
+      operationId: setWebhook
+      summary: '*
+
+        Set webhook url and version for bot interactions'
+      description: url `/v2/{token}/setWebhook`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  description: '* Webhook Url - it can be just Https and valid Url, not ip - bot will call it when your bot
+                    has some new messages with POST method.'
+                inline_query_url:
+                  type: string
+                  description: '* Inline Query Webhook Url - it can be just Https and valid Url, not ip - bot will call it
+                    when your bot has some inline queries with POST method.'
+                inline_query_placeholder:
+                  type: string
+                  description: '* Placeholder text that the user will see in the input field after typing your bot''s name.'
+                inline_query_ask_location:
+                  type: boolean
+                  description: '* Pass *`true`*, if you want messenger asks for location for inline query.'
+                form_query_url:
+                  type: string
+                  description: '* Form Query Webhook Url - it can be just Https and valid Url, not ip - bot will call it when
+                    your bot has some form queries with POST method.'
+                callback_query_url:
+                  type: string
+                  description: '* Form Query Webhook Url - it can be just Https and valid Url, not ip - bot will call it when
+                    your bot has some form queries with POST method.'
+                should_send_message_ack_in_updates:
+                  type: boolean
+                  description: '* Pass *`true`*, if you want bot service will send acknowledges for every messages witch contains
+                    saved message id.'
+                should_send_live_location_changes_in_updates:
+                  type: boolean
+                  description: '* @ultimate Pass *`true`*, if you want bot service will send every change of live location
+                    to your bot.'
+                secret_key:
+                  type: string
+                  description: '* [Secret key](secret-key) will be send in all update lists - fully optional, empty by default
+                    (you even can secure your api by unique key in url).'
+              x-dify-assemble-dotted-keys: true
+  /v2/{token}/trumpet:
+    post:
+      operationId: trumpet
+      summary: '*
+
+        @ultimate Ultimate bots can send simple text message to specific phone number in messenger,
+
+        then if no user exist with this number, message will send with sms provider
+
+        You can setup your trumpet message'
+      description: url `/v2/{token}/trumpet`
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          description: '* @ignore-in-documentBot Token - Ignore this in Body'
+        description: '* @ignore-in-documentBot Token - Ignore this in Body'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                packet_id:
+                  type: string
+                  description: '* Packet Id - Better to use [Unique identifier](#uuid) - Return in Message Ack.'
+                phone_number.country_code:
+                  type: integer
+                  format: int32
+                  description: '* Phone number Country-Code like: 98.'
+                phone_number.national_number:
+                  type: string
+                  format: int64
+                  description: '* Actual phone number without first ZERO like: 9312345678.'
+                text:
+                  type: string
+                  description: '* Text of message in messenger.'
+                epl.text.text:
+                  type: string
+                ghasedak_moneasy.text.text:
+                  type: string
+                ghasedak_moneasy.otp.template:
+                  type: string
+                ghasedak_moneasy.otp.params:
+                  type: array
+                  items:
+                    type: string
+                sms_ir_kowsar.text.text:
+                  type: string
+                sms_ir_kowsar.otp.template:
+                  type: string
+                ghasedak_kowsar.text.text:
+                  type: string
+                ghasedak_kowsar.otp.template:
+                  type: string
+                ghasedak_kowsar.otp.params:
+                  type: array
+                  items:
+                    type: string
+                ycloud.text.text:
+                  type: string
+                model:
+                  type: string
+                  enum:
+                  - SEND_TO_MESSENGER_WITH_SMS_FALLBACK
+                  - SEND_IN_MESSENGER_AND_SMS
+                  - SEND_TO_MESSENGER_WITH_NO_FALLBACK
+                  default: SEND_TO_MESSENGER_WITH_SMS_FALLBACK
+                  description: '* Model of messaging alternatives.'
+                ttl:
+                  type: integer
+                  format: int32
+                  description: '* Time to live [duration](#duration-epoch-time) from message [time](#epoch-time) in milliseconds
+                    - Zero means no auto delete.'
+                expire_time:
+                  type: string
+                  format: int64
+                  description: '* Expiration [time](#epoch-time) in milliseconds - Zero means no expiration.'
+                alternative_sms_is_otp:
+                  type: boolean
+                  description: '* Pass *`true`*, if you want using OTP mode in SMS.'
+                alternative_sms_text:
+                  type: string
+                  description: '* @optional Pass if is `not` OTP message. Alternative text message if sms needed.'
+                alternative_sms_otp_template:
+                  type: string
+                  description: '* @optional Pass if is OTP message. Alternative OTP template if otp sms needed.'
+                alternative_sms_otp_params:
+                  type: array
+                  items:
+                    type: string
+                  description: '* @optional Pass if is OTP message. Alternative OTP params if otp sms needed.'
+                panel:
+                  type: string
+                  enum:
+                  - NO_PANEL
+                  - GOMROK
+                  - TAX
+                  - GHASEDAK
+                  - AZAD
+                  - YCLOUD
+                  default: NO_PANEL
+                  description: '* Panel of sms messaging.'
+              x-dify-assemble-dotted-keys: true
+components:
+  schemas:
+    AdminSpecificPersistentEventEvent:
+      type: string
+      enum:
+      - NEW_CONTACT_ADDED
+      default: NEW_CONTACT_ADDED
+    BotSpecificPersistentEventBotEvent:
+      type: string
+      enum:
+      - BOT_NOT_RESPONDING
+      default: BOT_NOT_RESPONDING
+    CallEventCallStatus:
+      type: string
+      enum:
+      - CREATED
+      - IS_RINGING
+      - DECLINED
+      - BUSY
+      - ENDED
+      default: CREATED
+    CallEventCallType:
+      type: string
+      enum:
+      - VIDEO
+      - AUDIO
+      - GROUP_VIDEO
+      - GROUP_AUDIO
+      default: VIDEO
+    FormCheckBox:
+      type: object
+      properties:
+        default_selected:
+          type: boolean
+          title: Pass *`true`*, if you want checked by default
+    FormDataAndTimeField:
+      type: object
+      properties:
+        default_date:
+          type: string
+          title: Default [Time](#epoch-time)
+        is_hijri_shamsi:
+          type: boolean
+          title: Pass *`true`*, if you want represent in Persian Shamsi Calendar
+        valid_start_date:
+          type: string
+          title: Valid start of [time](#epoch-time)
+        valid_end_date:
+          type: string
+          title: Valid end of [time](#epoch-time)
+    FormDateField:
+      type: object
+      properties:
+        default_date:
+          type: string
+          title: Default [Time](#epoch-time)
+        is_hijri_shamsi:
+          type: boolean
+          title: Pass *`true`*, if you want represent in Persian Shamsi Calendar
+        valid_start_date:
+          type: string
+          title: Valid start of [time](#epoch-time)
+        valid_end_date:
+          type: string
+          title: Valid end of [time](#epoch-time)
+    FormField:
+      type: object
+      properties:
+        id:
+          type: string
+          title: Id of Field and Label of Field
+        hint:
+          type: string
+        is_optional:
+          type: boolean
+          title: Pass *`true`* if you want ignore validating in Client
+        text_field:
+          $ref: '#/components/schemas/FormTextField'
+        formatted_text_field:
+          $ref: '#/components/schemas/FormFormattedTextField'
+        rich_formatted_text_field:
+          $ref: '#/components/schemas/FormRichFormattedTextField'
+        number_field:
+          $ref: '#/components/schemas/FormNumberField'
+        date_field:
+          $ref: '#/components/schemas/FormDateField'
+        time_field:
+          $ref: '#/components/schemas/FormTimeField'
+        date_and_time_field:
+          $ref: '#/components/schemas/FormDataAndTimeField'
+        checkbox:
+          $ref: '#/components/schemas/FormCheckBox'
+        radio_button_list:
+          $ref: '#/components/schemas/FormRadioButtonList'
+        list:
+          $ref: '#/components/schemas/FormList'
+    FormFormattedTextField:
+      type: object
+      properties:
+        partitions_sizes:
+          type: array
+          items:
+            type: integer
+            format: int32
+          title: Only Left To Right - sum of all should be lower than 40 (with spaces in between)
+        default_text:
+          type: string
+        pre_validation_regex:
+          type: string
+    FormList:
+      type: object
+      properties:
+        values:
+          type: array
+          items:
+            type: string
+        multi_selection:
+          type: boolean
+    FormNumberField:
+      type: object
+      properties:
+        default_number:
+          type: number
+          format: double
+        min:
+          type: number
+          format: double
+        max:
+          type: number
+          format: double
+    FormRadioButtonList:
+      type: object
+      properties:
+        values:
+          type: array
+          items:
+            type: string
+        multi_selection:
+          type: boolean
+    FormRichFormattedTextField:
+      type: object
+      properties:
+        partitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormTextField'
+    FormTextField:
+      type: object
+      properties:
+        default_text:
+          type: string
+        min:
+          type: integer
+          format: int32
+        max:
+          type: integer
+          format: int32
+        pre_validation_regex:
+          type: string
+        placeholder:
+          type: string
+    FormTimeField:
+      type: object
+      properties:
+        default_time:
+          type: string
+          title: Default [Day Time](#day-epoch-time) from
+        valid_start_time:
+          type: string
+          title: Valid start of [day time](#day-epoch-time) from
+        valid_end_time:
+          type: string
+          title: Valid end of [day time](#day-epoch-time) from
+    MessageBriefMessageTypes:
+      type: string
+      enum:
+      - NOT_SET
+      - TEXT
+      - FILE
+      - STICKER
+      - LOCATION
+      - LIVE_LOCATION
+      - POLL
+      - TRANSACTION
+      - FORM
+      - BUTTONS
+      - SHARE_UID
+      - FORM_RESULT
+      - CALL_END
+      - CALL_BUSY
+      - CALL_DECLINED
+      - TABLE
+      - PE_AS_NEW_CONTACT_ADDED
+      - PE_BS_BOT_NOT_RESPONDING
+      - PE_MS_KICK_USER
+      - PE_MS_ADD_USER
+      - PE_MS_PIN_MESSAGE
+      - PE_MS_NAME_CHANGED
+      - PE_MS_AVATAR_CHANGED
+      - PE_MS_MUC_CREATED
+      - PE_MS_LEAVE_USER
+      - PE_MS_JOINED_USER
+      - PE_MS_DELETED
+      - PDT_PHONE_NUMBER
+      - PDT_USERNAME
+      - PDT_EMAIL
+      - PDT_NAME
+      - PAYMENT_INFORMATION
+      - SEARCH_ABLE
+      default: NOT_SET
+    MessageManipulationPersistentEventAction:
+      type: string
+      enum:
+      - EDITED
+      - DELETED
+      default: EDITED
+    MucSpecificPersistentEventIssue:
+      type: string
+      enum:
+      - KICK_USER
+      - ADD_USER
+      - PIN_MESSAGE
+      - NAME_CHANGED
+      - AVATAR_CHANGED
+      - MUC_CREATED
+      - LEAVE_USER
+      - JOINED_USER
+      - DELETED
+      default: KICK_USER
+    SmsMessageSmsPanel:
+      type: string
+      enum:
+      - NO_PANEL
+      - GOMROK
+      - TAX
+      - GHASEDAK
+      - AZAD
+      - YCLOUD
+      default: NO_PANEL
+      title: '* @deprecated'
+    TrumpetReqTrumpetModel:
+      type: string
+      enum:
+      - SEND_TO_MESSENGER_WITH_SMS_FALLBACK
+      - SEND_IN_MESSENGER_AND_SMS
+      - SEND_TO_MESSENGER_WITH_NO_FALLBACK
+      default: SEND_TO_MESSENGER_WITH_SMS_FALLBACK
+    modelsAcceptableCurrencies:
+      type: string
+      enum:
+      - IRR
+      default: IRR
+    modelsAdminSpecificPersistentEvent:
+      type: object
+      properties:
+        event:
+          $ref: '#/components/schemas/AdminSpecificPersistentEventEvent'
+      title: All Message Changes Specific Events
+    modelsAudioWaveform:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int32
+          description: The version number of the waveform data format. The version 1 and 2 data formats are described here.
+            If the format changes in future, the version field will be incremented.
+        channels:
+          type: integer
+          format: int32
+          description: The number of waveform channels present (version 2 only).
+        sample_rate:
+          type: integer
+          format: int32
+          description: Sample rate of the original audio file (Hz).
+        samples_per_pixel:
+          type: integer
+          format: int32
+          description: Number of audio samples per waveform minimum/maximum pair.
+        bits:
+          type: integer
+          format: int32
+          description: Resolution of waveform data. May be either 8 or 16.
+        length:
+          type: integer
+          format: int32
+          description: Length of waveform data (number of minimum and maximum value pairs per channel).
+        data:
+          type: array
+          items:
+            type: integer
+            format: int32
+          description: Array of minimum and maximum waveform data points, interleaved. The example shows a two channel waveform
+            data file. Depending on bits, each value may be in the range -128 to +127 or -32768 to +32767.
+      title: 'https://github.com/bbc/audiowaveform/blob/master/doc/DataFormat.md
+
+        File Thumbnail Waveform will use this specs for now
+
+        version=2, channels = 1, TODO: fields specification will be continued for waveform thumbnails'
+    modelsAvatar:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/modelsCategories'
+          title: '* Uid''s Category'
+        node:
+          type: string
+          title: '* Uid''s Node UUID'
+        created_on:
+          type: string
+          format: int64
+          title: '* Creation [Time](#epoch-time) - (Fetching Indicator) *'
+        file_uuid:
+          type: string
+          title: '* File UUID for Retrieving File'
+        file_name:
+          type: string
+          title: '* File name for Retrieving File'
+      title: '* Avatar Model - There is no sessionId involve in avatar model'
+    modelsBotSpecificPersistentEvent:
+      type: object
+      properties:
+        event:
+          $ref: '#/components/schemas/BotSpecificPersistentEventBotEvent'
+        message_id:
+          type: string
+          format: int64
+          description: extra item for not responding bot situation.
+        error_message:
+          type: string
+          title: extra item for not responding bot situation. [JUST FOR BOT OWNER]
+    modelsButtons:
+      type: object
+      properties:
+        text:
+          type: string
+          title: Text witch will be shown above of buttons
+        buttons:
+          type: array
+          items:
+            type: string
+        lock_after:
+          type: string
+          format: int64
+          title: Lock after this [duration](#duration-epoch-time) from message [Time](#epoch-time)
+      description: '* Buttons Message Type: Bot Specific Message.'
+    modelsCallEvent:
+      type: object
+      properties:
+        call_id:
+          type: string
+          title: 'How to create call event id: ([Epoch Time](#epoch-time))-(Random String with alphabet and numerics with
+            10 characters length)
+
+            eg. 1635754583-r2Gw2kbpPe'
+        call_status:
+          $ref: '#/components/schemas/CallEventCallStatus'
+          title: Call event new status
+        call_type:
+          $ref: '#/components/schemas/CallEventCallType'
+          title: Call type at starting time
+        call_duration:
+          type: string
+          format: int64
+          title: Caller will set this - [Duration](#duration-epoch-time)
+      title: '* @deprecated Call Signal'
+    modelsCallEventBusy:
+      type: object
+    modelsCallEventDecline:
+      type: object
+    modelsCallEventEnd:
+      type: object
+      properties:
+        call_duration:
+          type: string
+          format: int64
+        is_caller:
+          type: boolean
+    modelsCallLog:
+      type: object
+      properties:
+        end:
+          $ref: '#/components/schemas/modelsCallEventEnd'
+        decline:
+          $ref: '#/components/schemas/modelsCallEventDecline'
+        busy:
+          $ref: '#/components/schemas/modelsCallEventBusy'
+        id:
+          type: string
+        to:
+          $ref: '#/components/schemas/modelsUid'
+        from:
+          $ref: '#/components/schemas/modelsUid'
+        isVideo:
+          type: boolean
+    modelsCategories:
+      type: string
+      enum:
+      - USER
+      - SYSTEM
+      - GROUP
+      - CHANNEL
+      - BOT
+      - STORE
+      - BROADCAST
+      default: USER
+      title: '* All Kinds of Categories in Uid (Well Named) - It is enum, but if you want to do anything in json models in
+        bot system, you should send actual name of enum values like `USER`'
+    modelsCommodity:
+      type: object
+      properties:
+        id:
+          type: string
+          title: '* Id of Commodity'
+        name:
+          type: string
+          title: '* name of Commodity'
+        price:
+          type: string
+          format: int64
+          title: '* price of Commodity'
+        discount_price:
+          type: string
+          format: int64
+          title: '* @optional discount price of Commodity'
+        count:
+          type: string
+          format: int64
+          title: '* price of Commodity'
+      title: '* Commodity: Invoice commodity details'
+    modelsEplPanel:
+      type: object
+      properties:
+        text:
+          $ref: '#/components/schemas/modelsTemplateText'
+    modelsFile:
+      type: object
+      properties:
+        uuid:
+          type: string
+          title: '* UUID of file in File Server'
+        size:
+          type: string
+          format: int64
+          title: '* Size in Bytes'
+        type:
+          type: string
+          title: '* File Meme, image, audio, video'
+        name:
+          type: string
+          title: '* File Name'
+        caption:
+          type: string
+          title: '* 0-4096 Characters of File Caption to Show [Markdown Formatted](#markdown-formatted)'
+        width:
+          type: integer
+          format: int32
+          description: '* @optional If file is a Media like video or image they had width.'
+        height:
+          type: integer
+          format: int32
+          description: '* @optional If file is a Media like video or image they had height.'
+        duration:
+          type: number
+          format: double
+          title: '* @optional If file is a video or audio they had duration field - milliseconds in double form'
+        blur_hash:
+          type: string
+          title: '* @optional blur Hash of media - For more information see https://github.com/woltapp/blurhash'
+        audio_waveform:
+          $ref: '#/components/schemas/modelsAudioWaveform'
+          description: '@optional Audio waveform if file is audio and needs it.'
+        sign:
+          type: string
+          title: '* sign of file service'
+        hash:
+          type: string
+          title: '* hash of file data'
+        temp_link:
+          type: string
+          title: '* temp link - not usable in applications, it is just for bots'
+        is_danger:
+          type: boolean
+        sing_version:
+          type: string
+          format: int64
+        is_local:
+          type: boolean
+        is_voice:
+          type: boolean
+      title: '* File Message Type'
+    modelsForm:
+      type: object
+      properties:
+        id:
+          type: string
+          title: Id of Form
+        title:
+          type: string
+          title: Title of Form
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormField'
+          title: List of Form Fields - IDs should be unique in form fields, if don't, may cause some sort of uncertainty
+        lock_after:
+          type: string
+          format: int64
+          title: Lock after this [duration](#duration-epoch-time) from message [Time](#epoch-time)
+      description: '* Form Message Type: Bot Specific Message.'
+    modelsFormResult:
+      type: object
+      properties:
+        id:
+          type: string
+        values:
+          type: object
+          additionalProperties:
+            type: string
+        preview_override:
+          type: object
+          additionalProperties:
+            type: string
+      title: '* Form Result Message Type'
+    modelsGhasedakPanel:
+      type: object
+      properties:
+        text:
+          $ref: '#/components/schemas/modelsTemplateText'
+        otp:
+          $ref: '#/components/schemas/modelsGhasedakTemplateOtp'
+    modelsGhasedakTemplateOtp:
+      type: object
+      properties:
+        template:
+          type: string
+        params:
+          type: array
+          items:
+            type: string
+    modelsInlineKeyboardButton:
+      type: object
+      properties:
+        text:
+          type: string
+          title: Text of button
+        url:
+          $ref: '#/components/schemas/modelsInlineKeyboardButtonUrl'
+        callback:
+          $ref: '#/components/schemas/modelsInlineKeyboardButtonCallback'
+    modelsInlineKeyboardButtonCallback:
+      type: object
+      properties:
+        data:
+          type: string
+        pin_code_settings:
+          $ref: '#/components/schemas/modelsPinCodeSettings'
+        id:
+          type: string
+    modelsInlineKeyboardButtonUrl:
+      type: object
+      properties:
+        url:
+          type: string
+    modelsInlineKeyboardMarkup:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/modelsInlineKeyboardRow'
+          title: Buttons rows, cannot be more than 10
+    modelsInlineKeyboardRow:
+      type: object
+      properties:
+        buttons:
+          type: array
+          items:
+            $ref: '#/components/schemas/modelsInlineKeyboardButton'
+          title: Buttons columns, cannot be more than 5
+    modelsLiveLocation:
+      type: object
+      properties:
+        uuid:
+          type: string
+          title: '* UUID of Live location - Server Generated'
+        from:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Live Location Sender'
+        to:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Live Location Room'
+        time:
+          type: string
+          format: int64
+          title: '* [Time](#epoch-time) of Last Location'
+        location:
+          $ref: '#/components/schemas/v1modelsLocation'
+          title: '* Last Location'
+      title: '* Live Location Message Type'
+    modelsMemeType:
+      type: object
+      properties:
+        super_type:
+          type: string
+          title: Should specify from valid meme super types
+        sub_type:
+          type: string
+          title: Should specify from valid meme sub types with respect of `super_type`. `*` means all of sub types of super_type
+            in case of using in filters
+      title: https://developers.google.com/drive/api/guides/ref-export-formats
+    modelsMessage:
+      type: object
+      properties:
+        packet_id:
+          type: string
+          description: '* Message Packet ID ([Unique identifier](#uuid)) - Client Generated Field, Useful for tracking sent
+            messages by client, and preventing repeated messages in server side.'
+        id:
+          type: string
+          format: int64
+          title: '* Message ID - Server Generated Field - Fetching Indicator'
+        time:
+          type: string
+          format: int64
+          title: '* Message [Time](#epoch-time) - Server Generated Field'
+        from:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Message Source - Server Generated Field'
+        to:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Message Destination'
+        reply_to_id:
+          type: string
+          format: int64
+          title: '* Replied Message Id in Same Room'
+        replied_message_brief:
+          $ref: '#/components/schemas/modelsMessageBrief'
+          title: '* @optional Simple brief of message - May not be exist in message in some situations - Server Generated
+            Field'
+        forward_from:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Forwarded From Whom! - Server Generated Field'
+        generated_by:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Message Generated by whom! - Completely optional in client'
+        edited:
+          type: boolean
+          title: '* Message is edited or not - Server Generated Field'
+        encrypted:
+          type: boolean
+          title: '* Pass *`true`*, If payload is encrypted'
+        ttl:
+          type: integer
+          format: int32
+          title: '* Message time to live [duration](#duration-epoch-time) - Zero means disabled -'
+        thread:
+          type: string
+          format: int64
+          title: '* Message thread, this will be set if message replayed and if replayed message has thread, it will be set
+            to that thread number @experimental'
+        should_be_quiet:
+          type: boolean
+          title: '* Pass *`true`*, if you want client do not show notification or play any sound'
+        muc_minimum_access_level:
+          $ref: '#/components/schemas/modelsRole'
+          title: '* Minimum access level of message for MUC members - Server Generated - may change in future for some special
+            client features'
+        special_target:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Special Target of Message - Server Generated - may change in future for some special client features'
+        message_markup:
+          $ref: '#/components/schemas/modelsMessageMarkup'
+          title: '* Message Markup'
+        is_local_message:
+          type: boolean
+        text:
+          $ref: '#/components/schemas/modelsText'
+        file:
+          $ref: '#/components/schemas/modelsFile'
+        sticker:
+          $ref: '#/components/schemas/modelsSticker'
+        location:
+          $ref: '#/components/schemas/v1modelsLocation'
+        live_location:
+          $ref: '#/components/schemas/modelsLiveLocation'
+        poll:
+          $ref: '#/components/schemas/modelsPoll'
+        transaction:
+          $ref: '#/components/schemas/modelsTransaction'
+        form:
+          $ref: '#/components/schemas/modelsForm'
+        persist_event:
+          $ref: '#/components/schemas/modelsPersistentEvent'
+        buttons:
+          $ref: '#/components/schemas/modelsButtons'
+        share_uid:
+          $ref: '#/components/schemas/modelsShareUid'
+        form_result:
+          $ref: '#/components/schemas/modelsFormResult'
+        share_private_data_request:
+          $ref: '#/components/schemas/modelsSharePrivateDataRequest'
+        share_private_data_acceptance:
+          $ref: '#/components/schemas/modelsSharePrivateDataAcceptance'
+        call_event:
+          $ref: '#/components/schemas/modelsCallEvent'
+        call_log:
+          $ref: '#/components/schemas/modelsCallLog'
+        table:
+          $ref: '#/components/schemas/modelsTable'
+        payment_information:
+          $ref: '#/components/schemas/modelsPaymentInformation'
+      title: '* Message Model'
+    modelsMessageBrief:
+      type: object
+      properties:
+        packet_id:
+          type: string
+          description: '* Message Packet ID ([Unique identifier](#uuid)) - Client Generated Field, Useful for tracking sent
+            messages by client, and preventing repeated messages in server side.'
+        id:
+          type: string
+          format: int64
+          title: Message ID
+        time:
+          type: string
+          format: int64
+          title: Message [Time](#epoch-time)
+        from:
+          $ref: '#/components/schemas/modelsUid'
+          title: Message Source
+        to:
+          $ref: '#/components/schemas/modelsUid'
+          title: Message Destination
+        message_type:
+          $ref: '#/components/schemas/MessageBriefMessageTypes'
+          title: Type of message
+        text:
+          type: string
+          description: '@optional, Simple descriptive brief text of message. It can be message text, file caption or even
+            file type brief.'
+        thumbnail_reference:
+          $ref: '#/components/schemas/modelsFile'
+          description: '@optional, if message is a media file. If there is file information, it will save as a reference to
+            actual File.'
+        is_local_message:
+          type: boolean
+      title: 'Simple Brief Information of Message
+
+        There is no more data, it is not detailed brief'
+    modelsMessageManipulationPersistentEvent:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/MessageManipulationPersistentEventAction'
+        message_id:
+          type: string
+          format: int64
+          description: 'manipulated message id
+
+            Note: we don''t need actual message, we can fetch new update later on with query service.'
+        manipulation_time:
+          type: string
+          format: int64
+          title: '[Time](#epoch-time) of manipulation action'
+      title: All Message Changes Specific Events
+    modelsMessageMarkup:
+      type: object
+      properties:
+        inline_keyboard_markup:
+          $ref: '#/components/schemas/modelsInlineKeyboardMarkup'
+          description: Inline keyboard markup.
+        reply_keyboard_markup:
+          $ref: '#/components/schemas/modelsReplyKeyboardMarkup'
+          description: Reply keyboard markup. Reply keyboard will apply if your message be last message, so edit message may
+            not change reply keyboard markup.
+        input_field_placeholder:
+          type: string
+          title: Input message placeholder
+        input_suggestions:
+          type: array
+          items:
+            type: string
+          description: All suggestions of texts to user, cannot be more than 5. message will not send until user's sending
+            interaction.
+        remove_reply_keyboard_markup:
+          type: boolean
+          description: Pass *`true`*, if you want disable reply keyboard markup. This is mutual exclusive with ReplyKeyboardMarkup
+            and if you set both, ReplyKeyboardMarkup will be apply.
+    modelsMucSpecificPersistentEvent:
+      type: object
+      properties:
+        issuer:
+          $ref: '#/components/schemas/modelsUid'
+          title: who's do something
+        issue:
+          $ref: '#/components/schemas/MucSpecificPersistentEventIssue'
+        assignee:
+          $ref: '#/components/schemas/modelsUid'
+          title: who's some issue assigned to him
+        message_id:
+          type: string
+          format: int64
+          title: extra item for pin message
+        avatar:
+          $ref: '#/components/schemas/modelsAvatar'
+          title: extra item for change avatar info
+        name:
+          type: string
+          title: extra item for change name
+      title: All Multi User Chat Specific Events
+    modelsPayment:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          title: '* Global (in Payments) Unique Id of Payment'
+        amount:
+          type: string
+          format: int64
+          title: '* Amount of Payment'
+        issuer:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Issuer of payment - Server Generated Field'
+        payer:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Payer of Invoice'
+        description:
+          type: string
+          title: '* Description of Payment - 255 character'
+        commodities:
+          type: array
+          items:
+            $ref: '#/components/schemas/modelsCommodity'
+          title: '* List of Invoice Commodity'
+        currency:
+          $ref: '#/components/schemas/modelsAcceptableCurrencies'
+          title: '* @optional Three-letter ISO 4217 currency code default is Rls'
+        payment_provider:
+          type: array
+          items:
+            $ref: '#/components/schemas/modelsPaymentProvider'
+          title: '* payment provider lists*/'
+        create_at:
+          type: string
+          format: int64
+          title: '* Created [Time](#epoch-time)'
+        expire_at:
+          type: string
+          format: int64
+          title: '* Expiration [Time](#epoch-time) - Maximum difference with current time can be 12 Hours'
+      title: '* Payment: Payment Provider Specific Model'
+    modelsPaymentIdentityInfo:
+      type: object
+      properties:
+        name:
+          type: string
+          title: '* @required Customer name'
+        phone_number:
+          type: string
+          title: '* @required Customer phone number'
+        address:
+          type: string
+          title: '* @optional Customer address'
+        post_code:
+          type: string
+          title: '* @optional Customer address'
+    modelsPaymentInformation:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          title: '* Global (in Payments) Unique Id of Payment'
+        guid:
+          type: string
+          title: '* Global (in Moneasy) Unique Id of Payment'
+        payment:
+          $ref: '#/components/schemas/modelsPayment'
+          title: '* Payment'
+        status:
+          $ref: '#/components/schemas/modelsPaymentStatus'
+          title: '* Status of Payment'
+        transaction:
+          $ref: '#/components/schemas/modelsTransaction'
+          title: '* Payment Transaction Information - If Payment Done Successfully'
+        payment_identity_info:
+          $ref: '#/components/schemas/modelsPaymentIdentityInfo'
+          title: '* Payment Identity Information - If Payment Done Successfully'
+    modelsPaymentProvider:
+      type: object
+      properties:
+        payment_provider_type:
+          $ref: '#/components/schemas/modelsPaymentProviderType'
+        required_payment_identity_info:
+          $ref: '#/components/schemas/modelsRequiredPaymentIdentityInfo'
+          title: '* required payment provider information that user should be provide for this bot payment'
+    modelsPaymentProviderType:
+      type: string
+      enum:
+      - MONEASY
+      default: MONEASY
+      title: '* All Kinds of Payment Provider Supported'
+    modelsPaymentStatus:
+      type: string
+      enum:
+      - PAYMENT_INITIALIZED
+      - PAYMENT_DONE
+      - PAYMENT_REFUNDED
+      - PAYMENT_REVOKED
+      default: PAYMENT_INITIALIZED
+    modelsPersistentEvent:
+      type: object
+      properties:
+        muc_specific_persistent_event:
+          $ref: '#/components/schemas/modelsMucSpecificPersistentEvent'
+        message_manipulation_persistent_event:
+          $ref: '#/components/schemas/modelsMessageManipulationPersistentEvent'
+        admin_specific_persistent_event:
+          $ref: '#/components/schemas/modelsAdminSpecificPersistentEvent'
+        bot_specific_persistent_event:
+          $ref: '#/components/schemas/modelsBotSpecificPersistentEvent'
+      description: '*
+
+        All persistent events witch will be generate by server.'
+    modelsPhoneNumber:
+      type: object
+      properties:
+        country_code:
+          type: integer
+          format: int32
+          title: '* Phone number Country-Code like: 98'
+        national_number:
+          type: string
+          format: int64
+          title: '* Actual phone number without first ZERO like: 9312345678'
+      title: "International Standard Format E164 of Phone Numbers  \n> Note: If in any place, messenger wants to send you\
+        \ string of phone number, it will be this like:\n> Messenger PhoneNumber as String Standard: `+{country_code}-{national_number}`"
+    modelsPinCodeSettings:
+      type: object
+      properties:
+        is_needed:
+          type: boolean
+          title: Pass *`true`*, if pin code is needed
+        length:
+          type: integer
+          format: int32
+          title: Pin password length, client will check password size before submit and *`0`* means no limit. Can't be less
+            than 4 and more than 32 or could be *`0`*
+        is_repeat_needed:
+          type: boolean
+          description: Should check pin code twice and should be valid and same each time.
+        hint:
+          type: string
+          title: Hint for password
+        is_outside_first_redirection_enabled:
+          type: boolean
+          title: First interaction from outside will navigate to bot, if set this boolean to *`true`*
+        outside_first_redirection_alert:
+          type: string
+          title: First interaction from outside will be showing alert to the user. empty string will not showing any alert
+            to the user
+        outside_first_redirection_text:
+          type: string
+          title: First interaction from outside will be sending this text to the bot
+        enable_biometric:
+          type: boolean
+          description: Pass *`true`*, if you want pin code will saving in client, and send pin code automatically after using
+            local biometric auth system (easier login, if possible).
+      title: '* Pin Code Model'
+    modelsPoll:
+      type: object
+      properties:
+        uuid:
+          type: string
+          title: '* Unique id of Poll - Server Generated'
+        title:
+          type: string
+          title: '* Question or title of Poll'
+        options:
+          type: array
+          items:
+            type: string
+          title: '* Options to choose'
+        allow_multiple_answers:
+          type: boolean
+          title: '* Pass *`true`*, if you want user can choose multiple options - not in quiz mode'
+        is_anonymous:
+          type: boolean
+          title: '* Pass *`true`*, if you want users choices be anonymous'
+        is_quiz:
+          type: boolean
+          title: '* Pass *`true`*, if this poll is quiz'
+        correct_answer:
+          type: integer
+          format: int32
+          title: '* index of correct answer'
+        expire_time:
+          type: string
+          format: int64
+          title: '* [Time](#epoch-time) of poll expire at - if zero means infinite expire time'
+      title: '* Poll Message Type'
+    modelsPrivateDataType:
+      type: string
+      enum:
+      - PHONE_NUMBER
+      - USERNAME
+      - EMAIL
+      - NAME
+      - LOCATION
+      - FILE
+      default: PHONE_NUMBER
+      title: '* Private Data Types'
+    modelsReplyKeyboardButton:
+      type: object
+      properties:
+        text:
+          type: string
+          title: Text of button
+        send_on_click:
+          type: boolean
+          description: Pass *`true`*, if you want message send on click of this button. If you set this *`true`*, all text
+            will be ignored and one text message will be send.
+    modelsReplyKeyboardMarkup:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/modelsReplyKeyboardRow'
+          title: Buttons rows, cannot be more than 10
+        one_time_keyboard:
+          type: boolean
+          description: Pass *`true`*, if you want keyboard will preserve for next messages until you change or remove it.
+            There is no guarantee for showing keyboard to user even in short time.
+    modelsReplyKeyboardRow:
+      type: object
+      properties:
+        buttons:
+          type: array
+          items:
+            $ref: '#/components/schemas/modelsReplyKeyboardButton'
+          title: Buttons columns, cannot be more than 5
+    modelsRequiredPaymentIdentityInfo:
+      type: object
+      properties:
+        is_address_required:
+          type: boolean
+        is_post_code_required:
+          type: boolean
+        is_national_code_required:
+          type: boolean
+      title: '*
+
+        RequiredPaymentIdentityInfo: required payment information that user should be provide for this bot payment
+
+        Some fields are required by default
+
+        1. Name
+
+        1. PhoneNumber'
+    modelsRole:
+      type: string
+      enum:
+      - NONE
+      - MEMBER
+      - ADMIN
+      - OWNER
+      default: NONE
+    modelsSharePrivateDataAcceptance:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/modelsPrivateDataType'
+          title: '* Type of requested private data'
+        token:
+          type: string
+          title: '* Token if needed for bot [SharePrivateDataRequest Token]'
+      title: '* SharePrivateDataAcceptance Message Type - Client specific message type'
+    modelsSharePrivateDataRequest:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/modelsPrivateDataType'
+          title: '* Type of Private Data'
+        file_meme_type_filters:
+          type: array
+          items:
+            $ref: '#/components/schemas/modelsMemeType'
+          title: '* file type filter'
+        token:
+          type: string
+          title: '* Token if needed for bot'
+        description:
+          type: string
+          title: '* Description on request - Will showing after clicking on permission button in dialog after client''s warning
+            of private data access request'
+      title: '* SharePrivateDataRequest Message Type - Bot specific message type - if you need already submitted private information
+        from users, you can send an access request and then if they accept your request, that specific private data will be
+        send to your bot'
+    modelsShareUid:
+      type: object
+      properties:
+        uid:
+          $ref: '#/components/schemas/modelsUid'
+        phone_number:
+          type: string
+          title: '* @optional actual user contact phone number'
+        name:
+          type: string
+          title: '* @optional Multi user chat''s or user''s name'
+        join_token:
+          type: string
+          title: '* @optional group''s fields'
+      title: '* Share Uid Message Type'
+    modelsSmsIRTemplateOtp:
+      type: object
+      properties:
+        template:
+          type: string
+        params:
+          type: object
+          additionalProperties:
+            type: string
+    modelsSmsIrPanel:
+      type: object
+      properties:
+        text:
+          $ref: '#/components/schemas/modelsTemplateText'
+        otp:
+          $ref: '#/components/schemas/modelsSmsIRTemplateOtp'
+    modelsSticker:
+      type: object
+      properties:
+        file:
+          $ref: '#/components/schemas/modelsFile'
+          title: '* Sticker Data'
+        emojis:
+          type: array
+          items:
+            type: string
+          title: '* Sticker related emojis'
+        is_animated:
+          type: boolean
+          title: '* True, if the sticker is animated'
+        is_video:
+          type: boolean
+          title: '* True, if the sticker is a video sticker'
+        sticker_set_id:
+          type: string
+          title: '* [Unique identifier](#uuid) of the sticker set to which the sticker belongs'
+      title: '* Sticker Model'
+    modelsTable:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/modelsTableRow'
+          title: At most 20 items
+        column_widths:
+          type: array
+          items:
+            type: number
+            format: double
+          title: At most 5 items
+        title:
+          type: string
+      description: '* Table Message Type: Bot Specific Message.'
+    modelsTableRow:
+      type: object
+      properties:
+        columns:
+          type: array
+          items:
+            type: string
+          title: At most 5 items
+        highlight:
+          type: boolean
+          title: Pass *`true`*, if you want highlight then whole row
+        bold:
+          type: boolean
+          title: Pass *`true`*, if you want bold whole row
+      title: '* Table Row'
+    modelsTemplateText:
+      type: object
+      properties:
+        text:
+          type: string
+    modelsText:
+      type: object
+      properties:
+        text:
+          type: string
+          title: 0-4096 Characters of [Markdown Formatted](#markdown-formatted)
+      title: '* Text Message Type'
+    modelsTransaction:
+      type: object
+      properties:
+        when:
+          type: string
+          format: int64
+          title: '* [Time](#epoch-time) of payment'
+        amount:
+          type: string
+          format: int64
+          title: '* Amount of payment'
+        trx_code:
+          type: string
+          title: '* Transaction Code - Is Unique'
+        description:
+          type: string
+          title: '* Description'
+        balance:
+          type: string
+          format: int64
+          title: '* Balance of current user'
+        source:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Source (sourceUsername in Payment Provider)'
+        destination:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Destination (destinationUsername in Payment Provider)'
+        guid:
+          type: string
+          title: '* Unique Issuer Uid (Global in Transaction) - Empty in Payments'
+      description: 'Sign of Transaction: Enc(PaymentProviderPrivateKey)("trxCode amount sourceUsername destinationUsername
+        description accountUniqId {Jalali(date)}")
+
+        Can be decoded by PaymentProviderPublicKey'
+      title: '*
+
+        Transaction - (and Transaction Message Type): Payment Provider Specific Model'
+    modelsUid:
+      type: object
+      properties:
+        category:
+          $ref: '#/components/schemas/modelsCategories'
+          title: '* Category of entity'
+        node:
+          type: string
+          title: '*
+
+            Entity static id
+
+            for example every user has its owns id with [UUID v4](#uuid) pattern
+
+            00000000-0000-0000-0000-000000000000'
+        session_id:
+          type: string
+          title: '*
+
+            Entity dynamic id ([Unique identifier](#uuid))
+
+            Some entities has dynamic entities too, like users, they have sessions like android
+
+            samsung or PC sessions.
+
+            so for each login we dedicate one sessionId to them. for eg. 00000000-0000-0000-0000-000000000000'
+      description: "*\nUnique id witch represent every active entity in application\n???+ tip\n     What is UID (Unique ID):\
+        \ UID contains information about every entity in whole messenger, for example every user\n     sessions has one UID\
+        \ and every groups and channels has their own UIDs. eg.\n\n     Ali's android phone UID: (category: USER, Node: 12345678-1234-1234-1234-123456789123,\
+        \ sessionId: 87654321-4321-4321-4321-321987654321)\n\n     Ali's Friends Group UID: (category: GROUP, Node: 12345678-1234-1234-1234-123456789123,\
+        \ sessionId: *)\n\n     Default SessionId is `*`"
+    modelsYCloudPanel:
+      type: object
+      properties:
+        text:
+          $ref: '#/components/schemas/modelsTemplateText'
+    protobufAny:
+      type: object
+      properties:
+        type_url:
+          type: string
+        value:
+          type: string
+          format: byte
+    rpcStatus:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/protobufAny'
+    v1BatchedSendMessageReq:
+      type: object
+      properties:
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/v1SendMessageReq'
+          title: '* maximum size of requests is 100'
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+      title: '* Batched Send Message Request'
+    v1BatchedSendMessageRes:
+      type: object
+      properties:
+        acceptable_count:
+          type: integer
+          format: int32
+          title: '* number of successful SendMessage requests'
+        not_acceptable_count:
+          type: integer
+          format: int32
+          title: '* number of failed SendMessage requests'
+      title: '* Batched Send Message Result'
+    v1BatchedTrumpetReq:
+      type: object
+      properties:
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/v1TrumpetReq'
+          title: '* maximum size of requests is 100'
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+      title: '* Batched Trumpet Service Message Type'
+    v1BatchedTrumpetRes:
+      type: object
+      properties:
+        acceptable_count:
+          type: integer
+          format: int32
+          title: '* number of successful SendMessage requests'
+        not_acceptable_count:
+          type: integer
+          format: int32
+          title: '* number of failed SendMessage requests'
+    v1BotAllInformation:
+      type: object
+      properties:
+        name:
+          type: string
+          title: '* Bot Name'
+        id:
+          type: string
+          title: '* Bot [ID](#id)'
+        description:
+          type: string
+          title: '* Bot Description'
+        commands:
+          type: object
+          additionalProperties:
+            type: string
+          title: '* Bot Commands - Map of commands and their descriptions'
+        file_temporary_link_expiration_time:
+          type: string
+          format: int64
+          title: 'Default file temporary link expiration time is 7 days for all file messages,
+
+            but you can set up to 1 year for it [in milliseconds] - minimum time is 7 days'
+        webhook_url:
+          type: string
+          title: '* webhook url - bot will call it when your bot has some new messages with POST method'
+        webhook_inline_query_url:
+          type: string
+          title: '* Inline Query Webhook Url - it can be just Https and valid Url, not ip - bot will call it when your bot
+            has some inline queries with POST method'
+        webhook_form_query_url:
+          type: string
+          title: '* Form Query Webhook Url - it can be just Https and valid Url, not ip - bot will call it when your bot has
+            some inline queries with POST method'
+        webhook_callback_query_url:
+          type: string
+          title: '* Form Query Webhook Url - it can be just Https and valid Url, not ip - bot will call it when your bot has
+            some inline queries with POST method'
+        webhook_secret_key:
+          type: string
+          title: '* webhook [secret key](secret-key) - this field will be set in every UpdateList model in every webhook call
+            (Good for security usage)'
+        webhook_inline_query_placeholder:
+          type: string
+          description: '* Placeholder text that the user will see in the input field after typing your bot''s name.'
+        webhook_inline_query_ask_location:
+          type: boolean
+          title: '* Ask for location for inline query'
+        webhook_should_send_message_ack_in_updates:
+          type: boolean
+          description: '* Bot service will send acknowledges for every messages witch contains saved message id.'
+        webhook_should_send_live_location_changes_in_updates:
+          type: boolean
+          title: '* bot service will send every change of live location to your bot'
+        can_be_add_in_groups_and_channels:
+          type: boolean
+          title: '* Bot has permission to be added in groups and channels'
+        webview_url:
+          type: string
+          title: '* Webview url - will be shown in chat with bot itself (like keyboard or like pin messages single button)'
+      title: '* BotAllInformation'
+    v1CreatePaymentReq:
+      type: object
+      properties:
+        to:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Payment Request Message destination - Payer'
+        amount:
+          type: string
+          format: int64
+          title: '* Payment Request Amount'
+        description:
+          type: string
+          title: '* Description'
+        commodities:
+          type: array
+          items:
+            $ref: '#/components/schemas/modelsCommodity'
+          title: '* List of Invoice Commodity'
+        currency:
+          $ref: '#/components/schemas/modelsAcceptableCurrencies'
+          title: '* @optional Three-letter ISO 4217 currency code default is Rls'
+        required_payment_identity_info:
+          $ref: '#/components/schemas/modelsRequiredPaymentIdentityInfo'
+          title: '* required payment information that user should be provide for this bot payment'
+        expire_at:
+          type: string
+          format: int64
+          title: '* Maximum different with current time is 12 Hours'
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+      title: '* Create Payment Req @experimental'
+    v1CreatePaymentRes:
+      type: object
+      properties:
+        payment:
+          $ref: '#/components/schemas/modelsPayment'
+          title: '* Payment Object - With Payment Id'
+    v1DeleteMessageReq:
+      type: object
+      properties:
+        room:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Message destination'
+        message_id:
+          type: string
+          format: int64
+          title: '* Message ID, this is different from message packet_id. you can receive message_id in `Ack Updates` or in
+            some callbacks'
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+      title: '* Delete Message Request'
+    v1DeleteMessageRes:
+      type: object
+      title: '* Delete Message Result'
+    v1EditMessageReq:
+      type: object
+      properties:
+        room:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Message destination'
+        message_id:
+          type: string
+          format: int64
+          title: '* Message ID, this is different from message packet_id. you can receive message_id in `Ack Updates` or in
+            some callbacks'
+        message_markup:
+          $ref: '#/components/schemas/modelsMessageMarkup'
+          title: '* Message Markup'
+        text:
+          $ref: '#/components/schemas/modelsText'
+        file:
+          $ref: '#/components/schemas/modelsFile'
+        sticker:
+          $ref: '#/components/schemas/modelsSticker'
+        location:
+          $ref: '#/components/schemas/v1modelsLocation'
+        form:
+          $ref: '#/components/schemas/modelsForm'
+        buttons:
+          $ref: '#/components/schemas/modelsButtons'
+        share_uid:
+          $ref: '#/components/schemas/modelsShareUid'
+        share_private_data_request:
+          $ref: '#/components/schemas/modelsSharePrivateDataRequest'
+        table:
+          $ref: '#/components/schemas/modelsTable'
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+      title: '* Edit Message Request'
+    v1EditMessageRes:
+      type: object
+      title: '* Edit Message Result'
+    v1FetchMessagesReq:
+      type: object
+      properties:
+        uid:
+          $ref: '#/components/schemas/modelsUid'
+          title: Room uid of user, group or channel
+        pointer:
+          type: string
+          format: int64
+          title: from where should server being start to fetching messages in backward direction
+        limit:
+          type: integer
+          format: int32
+          title: How many items should retrieve
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+    v1FetchMessagesRes:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/modelsMessage'
+    v1ForwardMessagesReq:
+      type: object
+      properties:
+        from_room:
+          $ref: '#/components/schemas/modelsUid'
+        to_room:
+          $ref: '#/components/schemas/modelsUid'
+        message_id_list:
+          type: array
+          items:
+            type: string
+            format: int64
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+      title: '* Forward Messages Request'
+    v1ForwardMessagesRes:
+      type: object
+      title: '* Forward Messages Result'
+    v1GetAuthTokenReq:
+      type: object
+      properties:
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+    v1GetAuthTokenRes:
+      type: object
+      properties:
+        jwt_token:
+          type: string
+    v1GetMeReq:
+      type: object
+      properties:
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+      title: '* Get Me Request'
+    v1GetPaymentInformationReq:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          title: '* Payment ID for Status Checking'
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+    v1GetPaymentInformationRes:
+      type: object
+      properties:
+        payment:
+          $ref: '#/components/schemas/modelsPaymentInformation'
+    v1GetWebviewAuthPublicKeyReq:
+      type: object
+    v1GetWebviewAuthPublicKeyRes:
+      type: object
+      properties:
+        key:
+          type: string
+    v1SendMessageReq:
+      type: object
+      properties:
+        to:
+          $ref: '#/components/schemas/modelsUid'
+          title: '* Message destination'
+        phone_number:
+          $ref: '#/components/schemas/modelsPhoneNumber'
+          title: '* @ultimate Ultimate bots can send message to destination with phone number instead of `to` Uid - it will
+            override to field'
+        packet_id:
+          type: string
+          title: '* Packet Id - Better to use [Unique identifier](#uuid) - Return in Message Ack - if was too long, it will
+            slice to separate pieces and each will be labeled part number suffix (eg. packet_id + _1 ... _10)'
+        should_be_quiet:
+          type: boolean
+          title: '* Pass *`true`*, if you want client do not show notification or play any sound'
+        message_markup:
+          $ref: '#/components/schemas/modelsMessageMarkup'
+          title: '* Message Markup'
+        text:
+          $ref: '#/components/schemas/modelsText'
+        file:
+          $ref: '#/components/schemas/modelsFile'
+        sticker:
+          $ref: '#/components/schemas/modelsSticker'
+        location:
+          $ref: '#/components/schemas/v1modelsLocation'
+        form:
+          $ref: '#/components/schemas/modelsForm'
+        buttons:
+          $ref: '#/components/schemas/modelsButtons'
+        share_uid:
+          $ref: '#/components/schemas/modelsShareUid'
+        share_private_data_request:
+          $ref: '#/components/schemas/modelsSharePrivateDataRequest'
+        table:
+          $ref: '#/components/schemas/modelsTable'
+        ttl:
+          type: integer
+          format: int32
+          title: '* Time to live [duration](#duration-epoch-time) from message [time](#epoch-time) in milliseconds - Zero
+            means no auto delete'
+        expire_time:
+          type: string
+          format: int64
+          title: '* Expiration [time](#epoch-time) in milliseconds - Zero means no expiration'
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+      title: '* Send Message Request'
+    v1SendMessageRes:
+      type: object
+      properties:
+        issued_at:
+          type: string
+          format: int64
+          description: Issuing in queue. Near to bot server time value.
+        is_exist:
+          type: boolean
+          description: Returns *`true`* if uid or phone-number is exist in messenger users.
+      title: '* Send Message Result'
+    v1SetInfoReq:
+      type: object
+      properties:
+        name:
+          type: string
+          title: '* Bot Name'
+        description:
+          type: string
+          title: '* Bot Description'
+        commands:
+          type: object
+          additionalProperties:
+            type: string
+          title: '* Bot Commands'
+        file_temporary_link_expiration_time:
+          type: string
+          format: int64
+          title: '`7 days by default if you not set` - `Minimum time is 7 days` - Default file temporary link expiration time
+            is 7 days for all file messages,
+
+            but you can set up to 1 year for it [in milliseconds]'
+        can_be_add_in_groups_and_channels:
+          type: boolean
+          title: '* Pass *`true`*, if you want permit your bot to be added in groups and channels'
+        webview_url:
+          type: string
+          title: '* webview url - will be shown in chat with bot itself (like keyboard or like pin messages single button)'
+        token:
+          type: string
+          title: '* @ignore-in-document Bot Token - Ignore this in Body'
+      title: '* Set Info Request'
+    v1SetWebhookReq:
+      type: object
+      properties:
+        url:
+          type: string
+          title: '* Webhook Url - it can be just Https and valid Url, not ip - bot will call it when your bot has some new
+            messages with POST method'
+        inline_query_url:
+          type: string
+          title: '* Inline Query Webhook Url - it can be just Https and valid Url, not ip - bot will call it when your bot
+            has some inline queries with POST method'
+        inline_query_placeholder:
+          type: string
+          description: '* Placeholder text that the user will see in the input field after typing your bot''s name.'
+        inline_query_ask_location:
+          type: boolean
+          title: '* Pass *`true`*, if you want messenger asks for location for inline query'
+        form_query_url:
+          type: string
+          title: '* Form Query Webhook Url - it can be just Https and valid Url, not ip - bot will call it when your bot has
+            some form queries with POST method'
+        callback_query_url:
+          type: string
+          title: '* Form Query Webhook Url - it can be just Https and valid Url, not ip - bot will call it when your bot has
+            some form queries with POST method'
+        should_send_message_ack_in_updates:
+          type: boolean
+          description: '* Pass *`true`*, if you want bot service will send acknowledges for every messages witch contains
+            saved message id.'
+        should_send_live_location_changes_in_updates:
+          type: boolean
+          title: '* @ultimate Pass *`true`*, if you want bot service will send every change of live location to your bot'
+        secret_key:
+          type: string
+          title: '* [Secret key](secret-key) will be send in all update lists - fully optional, empty by default (you even
+            can secure your api by unique key in url)'
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+      title: '* Set Webhook Request'
+    v1TrumpetReq:
+      type: object
+      properties:
+        packet_id:
+          type: string
+          title: '* Packet Id - Better to use [Unique identifier](#uuid) - Return in Message Ack'
+        phone_number:
+          $ref: '#/components/schemas/modelsPhoneNumber'
+          title: '* Message destination with phone number'
+        text:
+          type: string
+          title: '* Text of message in messenger'
+        epl:
+          $ref: '#/components/schemas/modelsEplPanel'
+        ghasedak_moneasy:
+          $ref: '#/components/schemas/modelsGhasedakPanel'
+        sms_ir_kowsar:
+          $ref: '#/components/schemas/modelsSmsIrPanel'
+        ghasedak_kowsar:
+          $ref: '#/components/schemas/modelsGhasedakPanel'
+        ycloud:
+          $ref: '#/components/schemas/modelsYCloudPanel'
+        model:
+          $ref: '#/components/schemas/TrumpetReqTrumpetModel'
+          title: '* Model of messaging alternatives'
+        ttl:
+          type: integer
+          format: int32
+          title: '* Time to live [duration](#duration-epoch-time) from message [time](#epoch-time) in milliseconds - Zero
+            means no auto delete'
+        expire_time:
+          type: string
+          format: int64
+          title: '* Expiration [time](#epoch-time) in milliseconds - Zero means no expiration'
+        alternative_sms_is_otp:
+          type: boolean
+          title: '* Pass *`true`*, if you want using OTP mode in SMS'
+        alternative_sms_text:
+          type: string
+          title: '* @optional Pass if is `not` OTP message. Alternative text message if sms needed'
+        alternative_sms_otp_template:
+          type: string
+          title: '* @optional Pass if is OTP message. Alternative OTP template if otp sms needed'
+        alternative_sms_otp_params:
+          type: array
+          items:
+            type: string
+          title: '* @optional Pass if is OTP message. Alternative OTP params if otp sms needed'
+        panel:
+          $ref: '#/components/schemas/SmsMessageSmsPanel'
+          title: '* Panel of sms messaging'
+        token:
+          type: string
+          title: '* @ignore-in-documentBot Token - Ignore this in Body'
+      title: '* Trumpet Service Message Type'
+    v1TrumpetRes:
+      type: object
+      properties:
+        issued_at:
+          type: string
+          format: int64
+          description: Issuing in queue. Near to bot server time value.
+        is_exist:
+          type: boolean
+          description: Returns *`true`* if uid or phone-number is exist in messenger users.
+    v1modelsLocation:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: double
+          title: '* Latitude'
+        longitude:
+          type: number
+          format: double
+          title: '* Longitude'
+      title: '* Location Message Type'

@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "تعديل الاشتراك",
   "subscription.list.item.noUsed": "لا يوجد سير عمل مستخدم",
   "subscription.list.item.usedByNum": "تستخدم من قبل {{num}} سير عمل",
+  "subscription.list.item.triggerId": "معرّف المشغّل: {{id}}",
   "subscription.list.tip": "استلام الأحداث عبر الاشتراك",
   "subscription.listNum": "{{num}} اشتراكات",
   "subscription.maxCount": "الحد الأقصى {{num}} اشتراكات",

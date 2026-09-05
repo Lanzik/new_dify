@@ -415,3 +415,46 @@ def test_adapt_node_data_for_graph_preserves_nodes_without_mapping_tool_configur
     )
 
     assert normalized["tool_configurations"] == "raw-tool-configurations"
+
+
+def test_adapt_node_data_for_graph_strips_invalid_wemessenger_local_file_from_tool_parameters() -> None:
+    normalized = adapt_node_data_for_graph(
+        {
+            "type": BuiltinNodeTypes.TOOL,
+            "tool_name": "send_picture",
+            "provider_name": "wemessenger/wemessenger",
+            "tool_parameters": {
+                "to_node": {"type": "variable", "value": ["trigger", "to_node"]},
+                "local_file": {"type": "variable", "value": "variable"},
+            },
+            "tool_configurations": {},
+        }
+    )
+
+    assert normalized["tool_parameters"] == {
+        "to_node": {"type": "variable", "value": ["trigger", "to_node"]},
+    }
+    assert normalized["tool_configurations"] == {}
+
+
+def test_adapt_node_data_for_graph_moves_constant_wemessenger_local_file_to_tool_configurations() -> None:
+    file_value = {
+        "type": "constant",
+        "value": {
+            "transfer_method": "local_file",
+            "upload_file_id": "file-1",
+            "type": "image",
+        },
+    }
+    normalized = adapt_node_data_for_graph(
+        {
+            "type": BuiltinNodeTypes.TOOL,
+            "tool_name": "send_picture",
+            "provider_name": "wemessenger",
+            "tool_parameters": {"local_file": file_value},
+            "tool_configurations": {},
+        }
+    )
+
+    assert normalized["tool_parameters"] == {}
+    assert normalized["tool_configurations"] == {"local_file": file_value}

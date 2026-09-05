@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Modifier l'abonnement",
   "subscription.list.item.noUsed": "Aucun flux de travail utilisé",
   "subscription.list.item.usedByNum": "Utilisé par {{num}} flux de travail",
+  "subscription.list.item.triggerId": "ID du déclencheur : {{id}}",
   "subscription.list.tip": "Recevoir des événements via abonnement",
   "subscription.listNum": "abonnements {{num}}",
   "subscription.maxCount": "Nombre maximal d'abonnements {{num}}",

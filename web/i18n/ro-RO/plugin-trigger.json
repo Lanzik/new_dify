@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Modifică abonamentul",
   "subscription.list.item.noUsed": "Niciun flux de lucru utilizat",
   "subscription.list.item.usedByNum": "Folosit de {{num}} fluxuri de lucru",
+  "subscription.list.item.triggerId": "ID trigger: {{id}}",
   "subscription.list.tip": "Primește evenimente prin abonament",
   "subscription.listNum": "Abonamente {{num}}",
   "subscription.maxCount": "Max {{num}} abonamente",

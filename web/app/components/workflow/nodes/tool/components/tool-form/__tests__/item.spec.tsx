@@ -62,6 +62,12 @@ vi.mock('@/app/components/workflow/nodes/_base/components/form-input-item', () =
   },
 }))
 
+vi.mock('@/app/components/workflow/nodes/tool/components/wemessenger-local-file', () => ({
+  default: ({ readOnly }: { readOnly: boolean }) => (
+    <div data-testid="local-file-uploader" data-disabled={String(readOnly)} />
+  ),
+}))
+
 const createSchema = (overrides: Partial<CredentialFormSchema> = {}): CredentialFormSchema => ({
   name: 'api_key',
   variable: 'api_key',
@@ -201,5 +207,66 @@ describe('tool/tool-form/item', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'close-schema' }))
     expect(screen.queryByTestId('schema-modal')).not.toBeInTheDocument()
+  })
+
+  it('should render the WeMessenger form field builder for send_form settings', () => {
+    render(
+      <ToolFormItem
+        readOnly={false}
+        nodeId="tool-node"
+        schema={createSchema({
+          name: 'form_fields',
+          variable: 'form_fields',
+          label: {
+            en_US: 'Form fields',
+            zh_Hans: 'Form fields',
+          },
+          type: FormTypeEnum.array,
+          tooltip: {
+            en_US: 'Add form fields',
+            zh_Hans: 'Add form fields',
+          },
+        })}
+        value={{}}
+        onChange={vi.fn()}
+        currentTool={{ name: 'send_form' } as any}
+        providerHint={{ name: 'wemessenger' }}
+      />,
+    )
+
+    expect(screen.queryByTestId('form-input-item')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'JSON Schema' })).not.toBeInTheDocument()
+    expect(
+      screen.getByPlaceholderText('workflow.nodes.tool.wemessengerFormFields.fieldIdPlaceholder'),
+    ).toBeInTheDocument()
+  })
+
+  it('should render the WeMessenger local file uploader for send_picture settings', () => {
+    render(
+      <ToolFormItem
+        readOnly={false}
+        nodeId="tool-node"
+        schema={createSchema({
+          name: 'local_file',
+          variable: 'local_file',
+          label: {
+            en_US: 'Local image',
+            zh_Hans: 'Local image',
+          },
+          type: FormTypeEnum.file,
+          tooltip: {
+            en_US: 'Upload an image from your computer.',
+            zh_Hans: 'Upload an image from your computer.',
+          },
+        })}
+        value={{}}
+        onChange={vi.fn()}
+        currentTool={{ name: 'send_picture' } as any}
+        providerHint={{ name: 'wemessenger' }}
+      />,
+    )
+
+    expect(screen.queryByTestId('form-input-item')).not.toBeInTheDocument()
+    expect(screen.getByTestId('local-file-uploader')).toBeInTheDocument()
   })
 })

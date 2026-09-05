@@ -7,8 +7,10 @@ import { RiDeleteBinLine, RiEditLine, RiWebhookLine } from '@remixicon/react'
 import { useBoolean } from 'ahooks'
 import { useTranslation } from 'react-i18next'
 import ActionButton from '@/app/components/base/action-button'
+import CopyFeedback from '@/app/components/base/copy-feedback'
 import { DeleteConfirm } from './delete-confirm'
 import { EditModal } from './edit'
+import { getPluginTriggerEndpointId } from './get-plugin-trigger-endpoint-id'
 
 type Props = Readonly<{
   data: TriggerSubscription
@@ -20,6 +22,7 @@ const SubscriptionCard = ({ data, pluginDetail }: Props) => {
   const [isShowDeleteModal, { setTrue: showDeleteModal, setFalse: hideDeleteModal }] =
     useBoolean(false)
   const [isShowEditModal, { setTrue: showEditModal, setFalse: hideEditModal }] = useBoolean(false)
+  const triggerId = getPluginTriggerEndpointId(data.endpoint)
 
   return (
     <>
@@ -38,6 +41,7 @@ const SubscriptionCard = ({ data, pluginDetail }: Props) => {
           </div>
 
           <div className="hidden items-center gap-1 group-hover:flex">
+            {data.endpoint && <CopyFeedback content={data.endpoint} />}
             <ActionButton
               onClick={showEditModal}
               className="transition-colors hover:bg-state-base-hover"
@@ -53,13 +57,22 @@ const SubscriptionCard = ({ data, pluginDetail }: Props) => {
           </div>
         </div>
 
-        <div className="mt-1 flex items-center justify-between">
+        {triggerId && (
+          <div className="mt-1 truncate system-xs-medium text-text-secondary" title={triggerId}>
+            {t(($) => $['subscription.list.item.triggerId'], {
+              ns: 'pluginTrigger',
+              id: triggerId,
+            })}
+          </div>
+        )}
+
+        <div className="mt-1 flex items-center justify-between gap-2">
           {data.endpoint ? (
             <Popover>
               <PopoverTrigger
                 openOnHover
                 aria-label={data.endpoint}
-                className="flex-1 truncate border-0 bg-transparent p-0 text-left system-xs-regular text-text-tertiary"
+                className="min-w-0 flex-1 truncate border-0 bg-transparent p-0 text-left system-xs-regular text-text-tertiary"
               >
                 {data.endpoint}
               </PopoverTrigger>
@@ -71,11 +84,11 @@ const SubscriptionCard = ({ data, pluginDetail }: Props) => {
               </PopoverContent>
             </Popover>
           ) : (
-            <div className="flex-1 truncate system-xs-regular text-text-tertiary">
+            <div className="min-w-0 flex-1 truncate system-xs-regular text-text-tertiary">
               {data.endpoint}
             </div>
           )}
-          <div className="mx-2 text-xs text-text-tertiary opacity-30">·</div>
+          <div className="text-xs text-text-tertiary opacity-30">·</div>
           <div className="shrink-0 system-xs-regular text-text-tertiary">
             {data.workflows_in_use > 0
               ? t(($) => $['subscription.list.item.usedByNum'], {

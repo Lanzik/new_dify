@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "구독 편집",
   "subscription.list.item.noUsed": "사용된 워크플로우 없음",
   "subscription.list.item.usedByNum": "{{num}} 워크플로우에서 사용됨",
+  "subscription.list.item.triggerId": "트리거 ID: {{id}}",
   "subscription.list.tip": "구독을 통해 이벤트 받기",
   "subscription.listNum": "{{num}} 구독",
   "subscription.maxCount": "최대 {{num}} 구독",

@@ -88,7 +88,7 @@ const createSubscription = (overrides: Partial<TriggerSubscription> = {}): Trigg
   provider: 'provider-1',
   credential_type: TriggerCredentialType.ApiKey,
   credentials: {},
-  endpoint: 'https://example.com',
+  endpoint: 'http://localhost/triggers/plugin/45e9bd3f-e98e-4e7e-9b72-87590340ce04',
   parameters: {},
   properties: {},
   workflows_in_use: 0,
@@ -117,10 +117,13 @@ describe('SubscriptionSelectorEntry', () => {
     expect(screen.getByText('pluginTrigger.subscription.selectPlaceholder')).toBeInTheDocument()
   })
 
-  it('should show selected subscription name when id matches', () => {
+  it('should show selected subscription name and trigger id when id matches', () => {
     render(<SubscriptionSelectorEntry selectedId="sub-1" onSelect={vi.fn()} />)
 
     expect(screen.getByText('Subscription One')).toBeInTheDocument()
+    expect(
+      screen.getByText('45e9bd3f-e98e-4e7e-9b72-87590340ce04'),
+    ).toBeInTheDocument()
   })
 
   it('should show removed label when selected subscription is missing', () => {

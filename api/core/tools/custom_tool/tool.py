@@ -1,3 +1,4 @@
+import ast
 import json
 from collections.abc import Generator
 from dataclasses import dataclass
@@ -233,6 +234,7 @@ class ApiTool(Tool):
 
                     required = body_schema.get("required", [])
                     properties = body_schema.get("properties", {})
+                    skip_body_defaults = bool(body_schema.get("x-dify-assemble-dotted-keys"))
                     for name, property in properties.items():
                         if name in parameters:
                             # multiple file upload: if the type is array and the items have format as binary
@@ -253,11 +255,26 @@ class ApiTool(Tool):
                                 f"Missing required parameter {name} in operation {self.api_bundle.operation_id}"
                             )
                         elif "default" in property:
-                            body[name] = property["default"]
+                            if not skip_body_defaults:
+                                body[name] = property["default"]
                         else:
                             # omit optional parameters that weren't provided, instead of setting them to None
                             pass
                     break
+
+        body_schema_for_assembly = None
+        if (
+            "requestBody" in self.api_bundle.openapi
+            and self.api_bundle.openapi["requestBody"] is not None
+            and "content" in self.api_bundle.openapi["requestBody"]
+        ):
+            for content in self.api_bundle.openapi["requestBody"]["content"].values():
+                if isinstance(content, dict) and "schema" in content:
+                    body_schema_for_assembly = content["schema"]
+                    break
+
+        if isinstance(body, dict):
+            body = self._maybe_assemble_dotted_body(body, body_schema_for_assembly)
 
         # replace path parameters
         for name, value in path_params.items():
@@ -304,6 +321,52 @@ class ApiTool(Tool):
             follow_redirects=True,
         )
         return response
+
+    @staticmethod
+    def _maybe_assemble_dotted_body(body: dict[str, Any], schema: dict[str, Any] | None) -> dict[str, Any]:
+        if not body:
+            return body
+        assemble = bool(schema and schema.get("x-dify-assemble-dotted-keys"))
+        if not assemble and not any("." in key for key in body):
+            return body
+        nested = ApiTool._assemble_dotted_keys(body)
+        return ApiTool._deep_parse_json_values(nested)
+
+    @staticmethod
+    def _deep_parse_json_values(value: Any) -> Any:
+        if isinstance(value, dict):
+            return {key: ApiTool._deep_parse_json_values(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [ApiTool._deep_parse_json_values(item) for item in value]
+        if isinstance(value, str):
+            stripped = value.strip()
+            if stripped.startswith(("[", "{")):
+                try:
+                    return json.loads(stripped)
+                except ValueError:
+                    try:
+                        return ast.literal_eval(stripped)
+                    except (ValueError, SyntaxError):
+                        return value
+        return value
+
+    @staticmethod
+    def _assemble_dotted_keys(flat: dict[str, Any]) -> dict[str, Any]:
+        nested: dict[str, Any] = {}
+        for key, value in flat.items():
+            if value is None or value == "":
+                continue
+            if "." not in key:
+                nested[key] = value
+                continue
+            parts = key.split(".")
+            target = nested
+            for part in parts[:-1]:
+                if part not in target or not isinstance(target[part], dict):
+                    target[part] = {}
+                target = target[part]
+            target[parts[-1]] = value
+        return nested
 
     def _convert_body_property_any_of(
         self, property: dict[str, Any], value: Any, any_of: list[dict[str, Any]], max_recursive=10
@@ -354,6 +417,18 @@ class ApiTool(Tool):
                     else:
                         return int(value)
                 elif property["type"] == "string":
+                    if isinstance(value, (dict, list)):
+                        return value
+                    if isinstance(value, str):
+                        stripped = value.strip()
+                        if stripped.startswith(("[", "{")):
+                            try:
+                                return json.loads(stripped)
+                            except ValueError:
+                                try:
+                                    return ast.literal_eval(stripped)
+                                except (ValueError, SyntaxError):
+                                    return value
                     return str(value)
                 elif property["type"] == "boolean":
                     return bool(value)

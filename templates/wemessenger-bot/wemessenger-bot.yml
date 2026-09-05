@@ -1,0 +1,463 @@
+# WeMessenger Echo Bot — Dify workflow DSL (no Marketplace, no AI model)
+#
+# Same behavior as test_we_bot/echo_bot.py:
+#   webhook UpdateList → extract_text → reply_destination → sendMessage
+#
+# Import: Studio → Create → Import DSL → select this file
+# Test: Postman collection in this folder (POST webhook_sample.json to the trigger URL)
+
+app:
+  description: >
+    Simple WeMessenger echo bot. Receives a text UpdateList via webhook and replies
+    with the same text using POST /v2/{token}/sendMessage. No AI model required.
+  icon: 💬
+  icon_background: '#E8F5E9'
+  icon_type: emoji
+  mode: workflow
+  name: WeMessenger Echo Bot
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.6.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+    - id: env_wemessenger_bot_token
+      name: WEMESSENGER_BOT_TOKEN
+      value: ''
+      value_type: secret
+      description: Bot token from Bot Father (path /v2/{token}/...)
+    - id: env_wemessenger_api_base
+      name: WEMESSENGER_API_BASE
+      value: https://api.wemessenger.ir
+      value_type: string
+      description: WeMessenger Bot API base URL
+    - id: env_wemessenger_webhook_secret
+      name: WEMESSENGER_WEBHOOK_SECRET
+      value: ''
+      value_type: secret
+      description: Optional secret_key from setWebhook. Empty = skip check (Postman).
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+  graph:
+    edges:
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: trigger-webhook
+          targetType: code
+        id: webhook-to-parse
+        source: wemessenger_webhook
+        sourceHandle: source
+        target: parse_update
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: code
+          targetType: if-else
+        id: parse-to-if
+        source: parse_update
+        sourceHandle: source
+        target: has_text_gate
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: if-else
+          targetType: code
+        id: if-true-to-echo
+        source: has_text_gate
+        sourceHandle: 'true'
+        target: echo_reply
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: code
+          targetType: http-request
+        id: echo-to-send
+        source: echo_reply
+        sourceHandle: source
+        target: send_wemessenger
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: http-request
+          targetType: end
+        id: send-to-end
+        source: send_wemessenger
+        sourceHandle: source
+        target: end_ok
+        targetHandle: target
+        type: custom
+        zIndex: 0
+      - data:
+          isInIteration: false
+          isInLoop: false
+          sourceType: if-else
+          targetType: end
+        id: if-false-to-end
+        source: has_text_gate
+        sourceHandle: 'false'
+        target: end_skip
+        targetHandle: target
+        type: custom
+        zIndex: 0
+    nodes:
+      - data:
+          title: WeMessenger Webhook
+          type: trigger-webhook
+          desc: >
+            POST UpdateList (same JSON as echo_bot /webhook). Copy this URL into
+            Postman {{dify_webhook_url}} or register it with setWebhook (HTTPS).
+          webhook_url: ''
+          webhook_debug_url: ''
+          method: POST
+          content_type: application/json
+          headers: []
+          params: []
+          body:
+            - name: secret_key
+              type: string
+              required: false
+            - name: updates
+              type: array[object]
+              required: false
+          async_mode: true
+          status_code: 200
+          response_body: '{"ok":true}'
+          variables:
+            - variable: _webhook_raw
+              label: raw
+              value_type: object
+              value_selector: []
+              required: true
+          selected: false
+        height: 120
+        id: wemessenger_webhook
+        position:
+          x: 30
+          y: 280
+        positionAbsolute:
+          x: 30
+          y: 280
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 260
+      - data:
+          title: Parse Update
+          type: code
+          desc: extract_text + reply_destination from UpdateList (echo_bot.py).
+          code_language: python3
+          code: |
+            def main(webhook_raw: dict, expected_secret: str) -> dict:
+                body = webhook_raw.get("body") or webhook_raw or {}
+                if not isinstance(body, dict):
+                    body = {}
+
+                expected = expected_secret or ""
+                got = body.get("secret_key") or ""
+                if expected and got != expected:
+                    return {
+                        "text": "",
+                        "to_category": "USER",
+                        "to_node": "",
+                        "has_text": "no",
+                        "error": "invalid secret",
+                    }
+
+                updates = body.get("updates") or []
+                text = ""
+                to_category = "USER"
+                to_node = ""
+                has_text = "no"
+
+                for update in updates:
+                    if not isinstance(update, dict):
+                        continue
+                    msg = update.get("message") or {}
+                    if not isinstance(msg, dict):
+                        continue
+
+                    text_obj = msg.get("text")
+                    if isinstance(text_obj, dict):
+                        text = text_obj.get("text") or ""
+                    elif isinstance(text_obj, str):
+                        text = text_obj
+                    else:
+                        text = ""
+
+                    to = msg.get("to") or {}
+                    sender = msg.get("from") or {}
+
+                    if to.get("category") in ("GROUP", "CHANNEL") and to.get("node"):
+                        to_category = str(to.get("category"))
+                        to_node = str(to.get("node"))
+                    elif sender.get("node"):
+                        to_category = str(sender.get("category") or "USER")
+                        to_node = str(sender.get("node"))
+
+                    if text and to_node:
+                        has_text = "yes"
+                        break
+
+                return {
+                    "text": str(text),
+                    "to_category": to_category,
+                    "to_node": to_node,
+                    "has_text": has_text,
+                    "error": "",
+                }
+          variables:
+            - variable: webhook_raw
+              value_selector:
+                - wemessenger_webhook
+                - _webhook_raw
+            - variable: expected_secret
+              value_selector:
+                - env
+                - WEMESSENGER_WEBHOOK_SECRET
+          outputs:
+            text:
+              children: null
+              type: string
+            to_category:
+              children: null
+              type: string
+            to_node:
+              children: null
+              type: string
+            has_text:
+              children: null
+              type: string
+            error:
+              children: null
+              type: string
+          selected: false
+        height: 54
+        id: parse_update
+        position:
+          x: 340
+          y: 280
+        positionAbsolute:
+          x: 340
+          y: 280
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+      - data:
+          title: Has Text?
+          type: if-else
+          desc: Only echo when text and destination UID exist.
+          cases:
+            - case_id: 'true'
+              id: 'true'
+              logical_operator: and
+              conditions:
+                - id: cond_has_text
+                  comparison_operator: is
+                  value: 'yes'
+                  varType: string
+                  variable_selector:
+                    - parse_update
+                    - has_text
+          selected: false
+        height: 126
+        id: has_text_gate
+        position:
+          x: 640
+          y: 260
+        positionAbsolute:
+          x: 640
+          y: 260
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+      - data:
+          title: Echo Message
+          type: code
+          desc: Same text as the user sent; packet_id for sendMessage.
+          code_language: python3
+          code: |
+            import json
+            import uuid
+
+            def main(text: str) -> dict:
+                return {
+                    "reply_text": text,
+                    "reply_json": json.dumps(text),
+                    "packet_id": str(uuid.uuid4()),
+                }
+          variables:
+            - variable: text
+              value_selector:
+                - parse_update
+                - text
+          outputs:
+            reply_text:
+              children: null
+              type: string
+            reply_json:
+              children: null
+              type: string
+            packet_id:
+              children: null
+              type: string
+          selected: false
+        height: 54
+        id: echo_reply
+        position:
+          x: 940
+          y: 200
+        positionAbsolute:
+          x: 940
+          y: 200
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+      - data:
+          title: Send WeMessenger Message
+          type: http-request
+          desc: POST /v2/{token}/sendMessage (same payload as echo_bot.send_message).
+          method: post
+          url: '{{#env.WEMESSENGER_API_BASE#}}/v2/{{#env.WEMESSENGER_BOT_TOKEN#}}/sendMessage'
+          authorization:
+            type: no-auth
+            config: null
+          headers: Content-Type:application/json
+          params: ''
+          body:
+            type: json
+            data:
+              - id: wemessenger-send-body
+                type: text
+                value: |
+                  {
+                    "to": {
+                      "category": "{{#parse_update.to_category#}}",
+                      "node": "{{#parse_update.to_node#}}",
+                      "session_id": "*"
+                    },
+                    "text": {
+                      "text": {{#echo_reply.reply_json#}}
+                    },
+                    "packet_id": "{{#echo_reply.packet_id#}}"
+                  }
+          timeout:
+            connect: 10
+            read: 30
+            write: 30
+            max_connect_timeout: 0
+            max_read_timeout: 0
+            max_write_timeout: 0
+          ssl_verify: true
+          retry_config:
+            retry_enabled: true
+            max_retries: 2
+            retry_interval: 200
+          variables: []
+          selected: false
+        height: 90
+        id: send_wemessenger
+        position:
+          x: 1240
+          y: 200
+        positionAbsolute:
+          x: 1240
+          y: 200
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+      - data:
+          title: Done
+          type: end
+          outputs:
+            - value_selector:
+                - echo_reply
+                - reply_text
+              value_type: string
+              variable: echoed
+            - value_selector:
+                - send_wemessenger
+                - body
+              value_type: string
+              variable: wemessenger_response
+          selected: false
+        height: 90
+        id: end_ok
+        position:
+          x: 1540
+          y: 200
+        positionAbsolute:
+          x: 1540
+          y: 200
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+      - data:
+          title: Skipped
+          type: end
+          outputs:
+            - value_selector:
+                - parse_update
+                - has_text
+              value_type: string
+              variable: skipped
+            - value_selector:
+                - parse_update
+                - error
+              value_type: string
+              variable: error
+          selected: false
+        height: 90
+        id: end_skip
+        position:
+          x: 940
+          y: 420
+        positionAbsolute:
+          x: 940
+          y: 420
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 244
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.55

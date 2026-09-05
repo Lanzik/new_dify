@@ -289,3 +289,102 @@ def test_do_http_request_handles_file_upload_and_invoke_paths(monkeypatch: pytes
     messages = list(tool.invoke(session=MagicMock(), user_id="u1", tool_parameters={}))
     assert len(messages) == 1
     assert messages[0].message.text == "plain"
+
+
+def test_assemble_dotted_body_parses_form_fields_json():
+    schema = {"x-dify-assemble-dotted-keys": True, "properties": {"form.fields": {"type": "string"}}}
+    openapi = {
+        "parameters": [],
+        "requestBody": {
+            "content": {
+                "application/json": {
+                    "schema": schema,
+                }
+            }
+        },
+    }
+    tool = _build_tool(openapi=openapi)
+    tool.runtime.credentials = {"auth_type": "api_key_header", "api_key_value": "k"}
+
+    json_fields = '[{"id":"name","text_field":{"placeholder":"Your name"}}]'
+    body = tool._convert_body_property_type({"type": "string"}, json_fields)
+    assert isinstance(body, list)
+
+    python_fields = [{"id": "name", "text_field": {"placeholder": "Your name"}}]
+    body_from_list = tool._convert_body_property_type({"type": "string"}, python_fields)
+    assert body_from_list == python_fields
+
+    assembled = ApiTool._maybe_assemble_dotted_body(
+        {
+            "to.category": "USER",
+            "to.node": "00000000-0000-0000-0000-000000000001",
+            "form.id": "contact",
+            "form.title": "Contact",
+            "form.fields": json_fields,
+        },
+        schema,
+    )
+    assert assembled["form"]["fields"] == [
+        {"id": "name", "text_field": {"placeholder": "Your name"}}
+    ]
+
+
+def test_assembled_body_skips_openapi_defaults(monkeypatch: pytest.MonkeyPatch):
+    import json
+
+    schema = {
+        "x-dify-assemble-dotted-keys": True,
+        "properties": {
+            "to.category": {"type": "string", "default": "USER"},
+            "to.node": {"type": "string"},
+            "to.session_id": {"type": "string"},
+            "form.id": {"type": "string"},
+            "form.title": {"type": "string"},
+            "form.fields": {"type": "string"},
+            "packet_id": {"type": "string"},
+            "share_uid.uid.category": {"type": "string", "default": "USER"},
+            "share_private_data_request.data": {"type": "string", "default": "PHONE_NUMBER"},
+        },
+    }
+    openapi = {
+        "parameters": [{"name": "token", "in": "path", "required": True, "schema": {"type": "string"}}],
+        "requestBody": {"content": {"application/json": {"schema": schema}}},
+    }
+    tool = _build_tool(openapi=openapi)
+    tool.runtime.credentials = {"auth_type": "api_key_header", "api_key_value": "k"}
+    captured: dict[str, Any] = {}
+
+    def _fake_post(url, **kwargs):
+        captured["data"] = kwargs.get("data")
+        return httpx.Response(200, json={"ok": True})
+
+    monkeypatch.setattr("core.tools.custom_tool.tool.ssrf_proxy.post", _fake_post)
+    tool.do_http_request(
+        "https://api.example.com/v2/{token}/sendMessage",
+        "post",
+        {},
+        {
+            "token": "abc",
+            "to.category": "USER",
+            "to.node": "00000000-0000-0000-0000-000000000001",
+            "to.session_id": "*",
+            "form.id": "contact-form",
+            "form.title": "Contact us",
+            "form.fields": '[{"id":"name","text_field":{"placeholder":"Your name"}}]',
+            "packet_id": "test-packet-001",
+        },
+    )
+    body = json.loads(captured["data"])
+    assert body == {
+        "to": {
+            "category": "USER",
+            "node": "00000000-0000-0000-0000-000000000001",
+            "session_id": "*",
+        },
+        "form": {
+            "id": "contact-form",
+            "title": "Contact us",
+            "fields": [{"id": "name", "text_field": {"placeholder": "Your name"}}],
+        },
+        "packet_id": "test-packet-001",
+    }

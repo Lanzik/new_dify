@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Ubah Langganan",
   "subscription.list.item.noUsed": "Tidak ada alur kerja yang digunakan",
   "subscription.list.item.usedByNum": "Digunakan oleh {{num}} alur kerja",
+  "subscription.list.item.triggerId": "ID Trigger: {{id}}",
   "subscription.list.tip": "Terima acara melalui Langganan",
   "subscription.listNum": "langganan {{num}}",
   "subscription.maxCount": "Maks {{num}} langganan",

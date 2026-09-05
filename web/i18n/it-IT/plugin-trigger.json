@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Modifica abbonamento",
   "subscription.list.item.noUsed": "Nessun flusso di lavoro utilizzato",
   "subscription.list.item.usedByNum": "Utilizzato da {{num}} flussi di lavoro",
+  "subscription.list.item.triggerId": "ID trigger: {{id}}",
   "subscription.list.tip": "Ricevi eventi tramite Sottoscrizione",
   "subscription.listNum": "abbonamenti {{num}}",
   "subscription.maxCount": "Max {{num}} abbonamenti",

@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Abonnement bearbeiten",
   "subscription.list.item.noUsed": "Kein Workflow verwendet",
   "subscription.list.item.usedByNum": "Verwendet von {{num}} Workflows",
+  "subscription.list.item.triggerId": "Trigger-ID: {{id}}",
   "subscription.list.tip": "Ereignisse über ein Abonnement empfangen",
   "subscription.listNum": "{{num}} Abonnements",
   "subscription.maxCount": "Max {{num}} Abonnements",

@@ -1,0 +1,24 @@
+{
+  "secret_key": "",
+  "updates": [
+    {
+      "update_id": 1,
+      "message": {
+        "id": "1001",
+        "from": {
+          "category": "USER",
+          "node": "3cf4ff84-8791-4f2e-97d1-3171632afa87",
+          "session_id": "87654321-4321-4321-4321-321987654321"
+        },
+        "to": {
+          "category": "BOT",
+          "node": "farhad_bot",
+          "session_id": "*"
+        },
+        "text": {
+          "text": "Hello from Postman!"
+        }
+      }
+    }
+  ]
+}

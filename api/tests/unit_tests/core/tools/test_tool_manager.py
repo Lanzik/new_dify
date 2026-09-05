@@ -1019,3 +1019,53 @@ def test_convert_tool_parameters_type_model_selector_from_constant_value_config(
             "voice": "Cherry",
         }
     }
+
+
+def test_convert_tool_parameters_type_resolves_constant_file_mapping():
+    file_param = ToolParameter.get_simple_instance(
+        name="local_file",
+        llm_description="local file",
+        typ=ToolParameter.ToolParameterType.FILE,
+        required=True,
+    )
+    file_param.form = ToolParameter.ToolParameterForm.FORM
+    variable_pool = Mock()
+    file_mapping = {
+        "transfer_method": "local_file",
+        "upload_file_id": "upload-file-id",
+        "type": "image",
+    }
+    resolved_file = object()
+
+    with patch.object(
+        ToolManager,
+        "_build_file_from_mapping_value",
+        return_value=resolved_file,
+    ) as build_file:
+        runtime_parameters = ToolManager._convert_tool_parameters_type(
+            parameters=[file_param],
+            variable_pool=variable_pool,
+            tool_configurations={"local_file": {"type": "constant", "value": file_mapping}},
+            typ="workflow",
+            tenant_id="tenant-1",
+        )
+
+    build_file.assert_called_once_with(file_mapping, "tenant-1")
+    assert runtime_parameters == {"local_file": resolved_file}
+
+
+def test_build_file_from_mapping_value_grants_upload_file_access():
+    file_mapping = {
+        "transfer_method": "local_file",
+        "upload_file_id": "upload-file-id",
+        "type": "image",
+    }
+
+    with (
+        patch("core.tools.tool_manager.grant_upload_file_access") as grant_access,
+        patch("core.tools.tool_manager.file_factory.build_from_mapping", return_value=object()) as build_file,
+    ):
+        ToolManager._build_file_from_mapping_value(file_mapping, "tenant-1")
+
+    grant_access.assert_called_once_with(["upload-file-id"])
+    build_file.assert_called_once()

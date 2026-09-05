@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "แก้ไขการสมัครสมาชิก",
   "subscription.list.item.noUsed": "ไม่ได้ใช้เวิร์กโฟลว์",
   "subscription.list.item.usedByNum": "ใช้โดยเวิร์กโฟลว์ {{num}}",
+  "subscription.list.item.triggerId": "Trigger ID: {{id}}",
   "subscription.list.tip": "รับเหตุการณ์ผ่านการสมัครสมาชิก",
   "subscription.listNum": "การสมัครสมาชิก {{num}}",
   "subscription.maxCount": "สมาชิกสูงสุด {{num}}",

@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Chỉnh sửa đăng ký",
   "subscription.list.item.noUsed": "Không sử dụng quy trình công việc",
   "subscription.list.item.usedByNum": "Được sử dụng bởi {{num}} quy trình làm việc",
+  "subscription.list.item.triggerId": "ID trigger: {{id}}",
   "subscription.list.tip": "Nhận sự kiện qua Đăng ký",
   "subscription.listNum": "Đăng ký {{num}}",
   "subscription.maxCount": "Tối đa {{num}} lượt đăng ký",

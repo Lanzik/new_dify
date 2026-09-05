@@ -6,10 +6,12 @@ import * as React from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import ActionButton from '@/app/components/base/action-button'
+import CopyFeedback from '@/app/components/base/copy-feedback'
 import { Infotip } from '@/app/components/base/infotip'
 import { CreateSubscriptionButton } from './create'
 import { CreateButtonType } from './create/types'
 import { DeleteConfirm } from './delete-confirm'
+import { getPluginTriggerEndpointId } from './get-plugin-trigger-endpoint-id'
 import { useSubscriptionList } from './use-subscription-list'
 
 type SubscriptionSelectorProps = {
@@ -27,7 +29,7 @@ export const SubscriptionSelectorView: React.FC<SubscriptionSelectorProps> = ({
   const subscriptionCount = subscriptions?.length || 0
 
   return (
-    <div className="w-[320px] p-1">
+    <div className="w-[400px] p-1">
       {subscriptionCount > 0 && (
         <div className="mr-1.5 ml-7 flex h-8 items-center justify-between">
           <div className="flex shrink-0 items-center gap-1">
@@ -45,46 +47,78 @@ export const SubscriptionSelectorView: React.FC<SubscriptionSelectorProps> = ({
         </div>
       )}
       <div className="max-h-[320px] overflow-y-auto">
-        {subscriptions?.map((subscription) => (
-          <div
-            key={subscription.id}
-            className={cn(
-              'group flex w-full items-center justify-between rounded-lg p-1 text-left transition-colors',
-              'hover:bg-state-base-hover has-[.subscription-delete-btn:hover]:bg-state-destructive-hover!',
-              selectedId === subscription.id && 'bg-state-base-hover',
-            )}
-          >
-            <button
-              type="button"
-              className="flex flex-1 items-center text-left"
-              onClick={() => onSelect?.(subscription)}
+        {subscriptions?.map((subscription) => {
+          const triggerId = getPluginTriggerEndpointId(subscription.endpoint)
+          const endpointLabel = subscription.endpoint || triggerId
+
+          return (
+            <div
+              key={subscription.id}
+              className={cn(
+                'group flex w-full items-start justify-between rounded-lg p-1 text-left transition-colors',
+                'hover:bg-state-base-hover has-[.subscription-delete-btn:hover]:bg-state-destructive-hover!',
+                selectedId === subscription.id && 'bg-state-base-hover',
+              )}
             >
-              <div className="flex items-center">
-                {selectedId === subscription.id && (
-                  <RiCheckLine className="mr-2 size-4 shrink-0 text-text-accent" />
-                )}
-                <RiWebhookLine
-                  className={cn(
-                    'mr-1.5 size-3.5 text-text-secondary',
-                    selectedId !== subscription.id && 'ml-6',
+              <button
+                type="button"
+                aria-label={subscription.name}
+                className="min-w-0 flex-1 text-left"
+                onClick={() => onSelect?.(subscription)}
+              >
+                <div className="flex items-center">
+                  {selectedId === subscription.id && (
+                    <RiCheckLine className="mr-2 size-4 shrink-0 text-text-accent" />
                   )}
-                />
-                <span className="system-md-regular leading-6 text-text-secondary">
-                  {subscription.name}
-                </span>
+                  <RiWebhookLine
+                    className={cn(
+                      'mr-1.5 size-3.5 shrink-0 text-text-secondary',
+                      selectedId !== subscription.id && 'ml-6',
+                    )}
+                  />
+                  <span className="truncate system-md-regular leading-6 text-text-secondary">
+                    {subscription.name}
+                  </span>
+                </div>
+                {endpointLabel && (
+                  <div
+                    className={cn(
+                      'mt-0.5 truncate system-xs-regular text-text-tertiary',
+                      selectedId === subscription.id ? 'ml-6' : 'ml-12',
+                    )}
+                    title={subscription.endpoint || endpointLabel}
+                  >
+                    {triggerId
+                      ? t(($) => $['subscription.list.item.triggerId'], {
+                          ns: 'pluginTrigger',
+                          id: triggerId,
+                        })
+                      : endpointLabel}
+                  </div>
+                )}
+              </button>
+              <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
+                {subscription.endpoint && (
+                  <div
+                    className="hidden group-hover:flex"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <CopyFeedback content={subscription.endpoint} />
+                  </div>
+                )}
+                <ActionButton
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setDeletedSubscription(subscription)
+                  }}
+                  className="subscription-delete-btn hidden text-text-tertiary group-hover:flex hover:bg-state-destructive-hover hover:text-text-destructive"
+                >
+                  <RiDeleteBinLine className="size-4" />
+                </ActionButton>
               </div>
-            </button>
-            <ActionButton
-              onClick={(e) => {
-                e.stopPropagation()
-                setDeletedSubscription(subscription)
-              }}
-              className="subscription-delete-btn hidden shrink-0 text-text-tertiary group-hover:flex hover:bg-state-destructive-hover hover:text-text-destructive"
-            >
-              <RiDeleteBinLine className="size-4" />
-            </ActionButton>
-          </div>
-        ))}
+            </div>
+          )
+        })}
       </div>
       {deletedSubscription && (
         <DeleteConfirm

@@ -4,6 +4,7 @@ import type { ToolVarInputs } from '../../types'
 import type { CredentialFormSchema } from '@/app/components/header/account-setting/model-provider-page/declarations'
 import type { Tool } from '@/app/components/tools/types'
 import type { ToolWithProvider } from '@/app/components/workflow/types'
+import type { WemessengerProviderHint } from '../wemessenger-form-fields/utils'
 import ToolFormItem from './item'
 
 type Props = Readonly<{
@@ -19,6 +20,8 @@ type Props = Readonly<{
   showManageInputField?: boolean
   onManageInputField?: () => void
   extraParams?: Record<string, any>
+  providerHint?: WemessengerProviderHint
+  toolNameHint?: string
 }>
 
 const ToolForm: FC<Props> = ({
@@ -33,6 +36,8 @@ const ToolForm: FC<Props> = ({
   showManageInputField,
   onManageInputField,
   extraParams,
+  providerHint,
+  toolNameHint,
 }) => {
   return (
     <div className="space-y-1">
@@ -51,6 +56,8 @@ const ToolForm: FC<Props> = ({
           onManageInputField={onManageInputField}
           extraParams={extraParams}
           providerType="tool"
+          providerHint={providerHint}
+          toolNameHint={toolNameHint}
         />
       ))}
     </div>

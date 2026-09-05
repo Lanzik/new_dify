@@ -11,6 +11,13 @@ import { FormTypeEnum } from '@/app/components/header/account-setting/model-prov
 import { useLanguage } from '@/app/components/header/account-setting/model-provider-page/hooks'
 import { SchemaModal } from '@/app/components/plugins/plugin-detail-panel/tool-selector/components/schema-modal'
 import FormInputItem from '@/app/components/workflow/nodes/_base/components/form-input-item'
+import WemessengerFormFieldsEditor from '../wemessenger-form-fields'
+import {
+  type WemessengerProviderHint,
+  isWemessengerSendFormFieldsParameter,
+} from '../wemessenger-form-fields/utils'
+import WemessengerLocalFileUploader from '../wemessenger-local-file'
+import { isWemessengerLocalFileParameter } from '../wemessenger-local-file/utils'
 
 const URL_REGEX = /(https?:\/\/\S+)/g
 
@@ -61,6 +68,8 @@ type Props = Readonly<{
   onManageInputField?: () => void
   extraParams?: Record<string, unknown>
   providerType?: 'tool' | 'trigger'
+  providerHint?: WemessengerProviderHint
+  toolNameHint?: string
 }>
 
 const ToolFormItem: FC<Props> = ({
@@ -76,12 +85,28 @@ const ToolFormItem: FC<Props> = ({
   onManageInputField,
   extraParams,
   providerType = 'tool',
+  providerHint,
+  toolNameHint,
 }) => {
   const language = useLanguage()
   const { name, label, type, required, tooltip, input_schema } = schema
   const showSchemaButton = type === FormTypeEnum.object || type === FormTypeEnum.array
   const showDescription = type === FormTypeEnum.textInput || type === FormTypeEnum.secretInput
   const [isShowSchema, { setTrue: showSchema, setFalse: hideSchema }] = useBoolean(false)
+  const useWemessengerFormFieldsEditor = isWemessengerSendFormFieldsParameter(
+    schema,
+    currentTool,
+    currentProvider,
+    providerHint,
+  )
+  const useWemessengerLocalFileUploader = isWemessengerLocalFileParameter(
+    schema,
+    currentTool,
+    currentProvider,
+    providerHint,
+    toolNameHint,
+  )
+
   return (
     <div className="space-y-0.5 py-1">
       <div>
@@ -101,7 +126,7 @@ const ToolFormItem: FC<Props> = ({
               {tooltip[language] || tooltip.en_US}
             </Infotip>
           )}
-          {showSchemaButton && (
+          {showSchemaButton && !useWemessengerFormFieldsEditor && (
             <>
               <div className="mr-0.5 ml-1 system-xs-regular text-text-quaternary">·</div>
               <Button
@@ -122,20 +147,33 @@ const ToolFormItem: FC<Props> = ({
           </div>
         )}
       </div>
-      <FormInputItem
-        readOnly={readOnly}
-        nodeId={nodeId}
-        schema={schema}
-        value={value}
-        onChange={onChange}
-        inPanel={inPanel}
-        currentTool={currentTool}
-        currentProvider={currentProvider}
-        showManageInputField={showManageInputField}
-        onManageInputField={onManageInputField}
-        extraParams={extraParams}
-        providerType={providerType}
-      />
+      {useWemessengerFormFieldsEditor ? (
+        <WemessengerFormFieldsEditor readOnly={readOnly} value={value} onChange={onChange} />
+      ) : useWemessengerLocalFileUploader ? (
+        <WemessengerLocalFileUploader
+          readOnly={readOnly}
+          value={value}
+          onChange={onChange}
+          currentTool={
+            currentTool ?? (toolNameHint ? { name: toolNameHint } : undefined)
+          }
+        />
+      ) : (
+        <FormInputItem
+          readOnly={readOnly}
+          nodeId={nodeId}
+          schema={schema}
+          value={value}
+          onChange={onChange}
+          inPanel={inPanel}
+          currentTool={currentTool}
+          currentProvider={currentProvider}
+          showManageInputField={showManageInputField}
+          onManageInputField={onManageInputField}
+          extraParams={extraParams}
+          providerType={providerType}
+        />
+      )}
 
       {isShowSchema && (
         <SchemaModal isShow onClose={hideSchema} rootName={name} schema={input_schema!} />

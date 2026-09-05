@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Изменить подписку",
   "subscription.list.item.noUsed": "Рабочий процесс не используется",
   "subscription.list.item.usedByNum": "Используется {{num}} рабочими процессами",
+  "subscription.list.item.triggerId": "ID триггера: {{id}}",
   "subscription.list.tip": "Получать события через подписку",
   "subscription.listNum": "{{num}} подписки",
   "subscription.maxCount": "Макс {{num}} подписок",

@@ -18,6 +18,7 @@ import contexts
 from configs import dify_config
 from core.agent.entities import AgentToolEntity
 from core.app.entities.app_invoke_entities import InvokeFrom
+from core.app.file_access import DatabaseFileAccessController, grant_upload_file_access
 from core.entities import PluginCredentialType
 from core.helper.module_import_helper import load_single_subclass_from_source
 from core.helper.position_helper import is_filtered
@@ -54,10 +55,15 @@ from core.tools.utils.uuid_utils import is_valid_uuid
 from core.tools.workflow_as_tool.provider import WorkflowToolProviderController
 from core.tools.workflow_as_tool.tool import WorkflowTool
 from extensions.ext_database import db
+from factories import file_factory
+from factories.file_factory.common import resolve_mapping_file_id
+from graphon.file import File
 from graphon.runtime import VariablePool
 from models.provider_ids import ToolProviderID
 from models.tools import ApiToolProvider, BuiltinToolProvider, WorkflowToolProvider
 from services.tools.mcp_tools_manage_service import MCPToolManageService
+
+_file_access_controller = DatabaseFileAccessController()
 from services.tools.tools_transform_service import ToolTransformService
 
 if TYPE_CHECKING:
@@ -417,6 +423,7 @@ class ToolManager:
             variable_pool,
             agent_tool.tool_parameters,
             typ="agent",
+            tenant_id=tenant_id,
             allow_file_parameters=allow_file_parameters,
             use_default_for_missing_form_parameters=use_default_for_missing_form_parameters,
         )
@@ -463,7 +470,11 @@ class ToolManager:
 
         parameters = tool_runtime.get_merged_runtime_parameters()
         runtime_parameters = cls._convert_tool_parameters_type(
-            parameters, variable_pool, workflow_tool.tool_configurations, typ="workflow"
+            parameters,
+            variable_pool,
+            workflow_tool.tool_configurations,
+            typ="workflow",
+            tenant_id=tenant_id,
         )
         # decrypt runtime parameters
         encryption_manager = ToolParameterConfigurationManager(
@@ -1063,6 +1074,7 @@ class ToolManager:
         variable_pool: "VariablePool | None",
         tool_configurations: Mapping[str, Any],
         typ: Literal["agent", "workflow", "tool"] = "workflow",
+        tenant_id: str | None = None,
         allow_file_parameters: bool = False,
         use_default_for_missing_form_parameters: bool = False,
     ) -> dict[str, Any]:
@@ -1117,7 +1129,11 @@ class ToolManager:
                         parameter_value = segment_group.text
                     else:
                         raise ToolParameterError(f"Unknown tool input type '{tool_input.type}'")
-                    runtime_parameters[parameter.name] = parameter_value
+                    runtime_parameters[parameter.name] = cls._resolve_file_parameter_value(
+                        parameter,
+                        parameter_value,
+                        tenant_id,
+                    )
 
                 else:
                     parameter_value = tool_configurations.get(parameter.name)
@@ -1133,8 +1149,50 @@ class ToolManager:
                         else:
                             continue
                     value = parameter.init_frontend_parameter(parameter_value)
-                    runtime_parameters[parameter.name] = value
+                    runtime_parameters[parameter.name] = cls._resolve_file_parameter_value(
+                        parameter,
+                        value,
+                        tenant_id,
+                    )
         return runtime_parameters
+
+    @classmethod
+    def _resolve_file_parameter_value(
+        cls,
+        parameter: ToolParameter,
+        value: Any,
+        tenant_id: str | None,
+    ) -> Any:
+        if tenant_id is None or value is None:
+            return value
+
+        match parameter.type:
+            case ToolParameter.ToolParameterType.FILE:
+                return cls._build_file_from_mapping_value(value, tenant_id)
+            case ToolParameter.ToolParameterType.FILES:
+                if isinstance(value, list):
+                    return [cls._build_file_from_mapping_value(item, tenant_id) for item in value]
+            case _:
+                pass
+
+        return value
+
+    @classmethod
+    def _build_file_from_mapping_value(cls, value: Any, tenant_id: str) -> Any:
+        if isinstance(value, File):
+            return value
+        if isinstance(value, Mapping) and value.get("transfer_method"):
+            upload_file_id = resolve_mapping_file_id(value, "upload_file_id")
+            if upload_file_id:
+                # Workflow tool settings may reference files uploaded by the editor
+                # account while the run executes under an end-user access scope.
+                grant_upload_file_access([upload_file_id])
+            return file_factory.build_from_mapping(
+                mapping=value,
+                tenant_id=tenant_id,
+                access_controller=_file_access_controller,
+            )
+        return value
 
     @classmethod
     def _extract_runtime_selector_value(cls, parameter: ToolParameter, config: Any) -> dict[str, Any] | None:

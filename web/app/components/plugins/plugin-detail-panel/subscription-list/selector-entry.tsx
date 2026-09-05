@@ -6,6 +6,7 @@ import { RiArrowDownSLine, RiWebhookLine } from '@remixicon/react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SubscriptionList } from '@/app/components/plugins/plugin-detail-panel/subscription-list'
+import { getPluginTriggerEndpointId } from './get-plugin-trigger-endpoint-id'
 import { SubscriptionListMode } from './types'
 import { useSubscriptionList } from './use-subscription-list'
 
@@ -29,11 +30,15 @@ const SubscriptionTriggerButton: React.FC<SubscriptionTriggerButtonProps> = ({
         return {
           label: t(($) => $['subscription.selectPlaceholder'], { ns: 'pluginTrigger' }),
           color: 'yellow' as const,
+          triggerId: undefined as string | undefined,
+          endpoint: undefined as string | undefined,
         }
       }
       return {
         label: t(($) => $['subscription.noSubscriptionSelected'], { ns: 'pluginTrigger' }),
         color: 'red' as const,
+        triggerId: undefined as string | undefined,
+        endpoint: undefined as string | undefined,
       }
     }
 
@@ -44,26 +49,33 @@ const SubscriptionTriggerButton: React.FC<SubscriptionTriggerButtonProps> = ({
         return {
           label: t(($) => $['subscription.subscriptionRemoved'], { ns: 'pluginTrigger' }),
           color: 'red' as const,
+          triggerId: undefined as string | undefined,
+          endpoint: undefined as string | undefined,
         }
       }
 
       return {
         label: selectedSubscription.name,
         color: 'green' as const,
+        triggerId: getPluginTriggerEndpointId(selectedSubscription.endpoint),
+        endpoint: selectedSubscription.endpoint || undefined,
       }
     }
 
     return {
       label: t(($) => $['subscription.noSubscriptionSelected'], { ns: 'pluginTrigger' }),
       color: 'red' as const,
+      triggerId: undefined as string | undefined,
+      endpoint: undefined as string | undefined,
     }
   }, [selectedId, subscriptions, t, isOpen])
 
   return (
     <button
       type="button"
+      title={statusConfig.endpoint}
       className={cn(
-        'flex h-8 items-center gap-1 rounded-lg px-2 transition-colors',
+        'flex min-w-0 max-w-full items-center gap-1 rounded-lg px-2 py-1 transition-colors',
         'hover:bg-state-base-hover-alt',
         isOpen && 'bg-state-base-hover-alt',
         className,
@@ -75,13 +87,20 @@ const SubscriptionTriggerButton: React.FC<SubscriptionTriggerButtonProps> = ({
           statusConfig.color === 'red' && 'text-components-button-destructive-secondary-text',
         )}
       />
-      <span
-        className={cn(
-          'truncate system-xs-medium text-components-button-ghost-text',
-          statusConfig.color === 'red' && 'text-components-button-destructive-secondary-text',
+      <span className="min-w-0 flex-1 text-left">
+        <span
+          className={cn(
+            'block truncate system-xs-medium text-components-button-ghost-text',
+            statusConfig.color === 'red' && 'text-components-button-destructive-secondary-text',
+          )}
+        >
+          {statusConfig.label}
+        </span>
+        {statusConfig.triggerId && (
+          <span className="block truncate system-xs-regular text-text-tertiary">
+            {statusConfig.triggerId}
+          </span>
         )}
-      >
-        {statusConfig.label}
       </span>
       <RiArrowDownSLine
         className={cn(

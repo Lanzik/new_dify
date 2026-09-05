@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "編輯訂閱",
   "subscription.list.item.noUsed": "未使用工作流程",
   "subscription.list.item.usedByNum": "被 {{num}} 工作流程使用",
+  "subscription.list.item.triggerId": "觸發器 ID：{{id}}",
   "subscription.list.tip": "透過訂閱接收事件",
   "subscription.listNum": "{{num}} 訂閱",
   "subscription.maxCount": "最多 {{num}} 訂閱",

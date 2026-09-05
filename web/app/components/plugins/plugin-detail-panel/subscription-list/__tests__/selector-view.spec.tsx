@@ -10,6 +10,16 @@ const mockDelete = vi.fn((_: string, options?: { onSuccess?: () => void }) => {
   options?.onSuccess?.()
 })
 
+vi.mock('@/app/components/base/copy-feedback', () => ({
+  default: ({ content }: { content: string }) => {
+    const React = require('react')
+    return React.createElement('button', {
+      type: 'button',
+      'aria-label': `copy-${content}`,
+    }, 'copy')
+  },
+}))
+
 vi.mock('../use-subscription-list', () => ({
   useSubscriptionList: () => ({ subscriptions: mockSubscriptions, refetch: mockRefetch }),
 }))
@@ -43,7 +53,7 @@ const createSubscription = (overrides: Partial<TriggerSubscription> = {}): Trigg
   provider: 'provider-1',
   credential_type: TriggerCredentialType.ApiKey,
   credentials: {},
-  endpoint: 'https://example.com',
+  endpoint: 'http://localhost/triggers/plugin/45e9bd3f-e98e-4e7e-9b72-87590340ce04',
   parameters: {},
   properties: {},
   workflows_in_use: 0,
@@ -61,6 +71,9 @@ describe('SubscriptionSelectorView', () => {
 
     expect(screen.getByText(/pluginTrigger\.subscription\.listNum/)).toBeInTheDocument()
     expect(screen.getByText('Subscription One')).toBeInTheDocument()
+    expect(
+      screen.getByText(/pluginTrigger\.subscription\.list\.item\.triggerId/),
+    ).toBeInTheDocument()
   })
 
   it('should call onSelect when a subscription is clicked', () => {

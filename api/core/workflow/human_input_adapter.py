@@ -261,7 +261,7 @@ def _adapt_tool_node_data_for_graph(node_data: Mapping[str, Any]) -> dict[str, A
 
     raw_tool_configurations = normalized.get("tool_configurations")
     if not isinstance(raw_tool_configurations, Mapping):
-        return normalized
+        return _sanitize_wemessenger_local_file_tool_parameters(normalized)
 
     existing_tool_parameters = normalized.get("tool_parameters")
     normalized_tool_parameters = dict(existing_tool_parameters) if isinstance(existing_tool_parameters, Mapping) else {}
@@ -298,10 +298,51 @@ def _adapt_tool_node_data_for_graph(node_data: Mapping[str, Any]) -> dict[str, A
             normalized_tool_configurations[name] = flattened_value
 
     if not found_legacy_tool_inputs:
-        return normalized
+        return _sanitize_wemessenger_local_file_tool_parameters(normalized)
 
     normalized["tool_parameters"] = normalized_tool_parameters
     normalized["tool_configurations"] = normalized_tool_configurations
+    return _sanitize_wemessenger_local_file_tool_parameters(normalized)
+
+
+_WEMESSENGER_MEDIA_TOOL_NAMES = frozenset({"send_picture", "send_audio", "send_video", "send_file"})
+_WEMESSENGER_LOCAL_FILE_PARAM = "local_file"
+
+
+def _sanitize_wemessenger_local_file_tool_parameters(node_data: Mapping[str, Any]) -> dict[str, Any]:
+    """Keep WeMessenger `local_file` in tool_configurations, not tool_parameters."""
+    normalized = dict(node_data)
+    tool_name = normalized.get("tool_name")
+    if tool_name not in _WEMESSENGER_MEDIA_TOOL_NAMES:
+        return normalized
+
+    provider_identity = " ".join(
+        str(normalized.get(key) or "")
+        for key in ("provider_name", "provider_id", "plugin_id", "plugin_unique_identifier")
+    ).lower()
+    if "wemessenger" not in provider_identity:
+        return normalized
+
+    raw_tool_parameters = normalized.get("tool_parameters")
+    if not isinstance(raw_tool_parameters, Mapping):
+        return normalized
+
+    local_file = raw_tool_parameters.get(_WEMESSENGER_LOCAL_FILE_PARAM)
+    if local_file is None:
+        return normalized
+
+    normalized_tool_parameters = dict(raw_tool_parameters)
+    normalized_tool_parameters.pop(_WEMESSENGER_LOCAL_FILE_PARAM, None)
+    normalized["tool_parameters"] = normalized_tool_parameters
+
+    if isinstance(local_file, Mapping) and local_file.get("type") == "constant":
+        raw_tool_configurations = normalized.get("tool_configurations")
+        normalized_tool_configurations = (
+            dict(raw_tool_configurations) if isinstance(raw_tool_configurations, Mapping) else {}
+        )
+        normalized_tool_configurations.setdefault(_WEMESSENGER_LOCAL_FILE_PARAM, dict(local_file))
+        normalized["tool_configurations"] = normalized_tool_configurations
+
     return normalized
 
 

@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "编辑订阅",
   "subscription.list.item.noUsed": "未被工作流使用",
   "subscription.list.item.usedByNum": "被 {{num}} 个工作流使用",
+  "subscription.list.item.triggerId": "触发器 ID：{{id}}",
   "subscription.list.tip": "通过订阅接收事件",
   "subscription.listNum": "{{num}} 个订阅",
   "subscription.maxCount": "最多 {{num}} 个订阅",

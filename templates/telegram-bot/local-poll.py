@@ -26,6 +26,14 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+# TELEGRAM_BOT_TOKEN = '8899304515:AAHxh1Z_FDYNOo3giuBF6ZZbvQFzWmWBqdI'
+WE_BOT_TOKEN = 'gSHoEoTxg1lkMDIcmBPwKuO_1wymvl-kCqE0eHTQaola8HacfxclKzh43azkURIF'
+TELEGRAM_BOT_TOKEN = WE_BOT_TOKEN
+DIFY_WEBHOOK_URL='http://localhost/triggers/webhook/9MUMuy-rCtjJMN-_aFQqWI7F'
+
+def import_sys_var() -> None:
+    os.environ["TELEGRAM_BOT_TOKEN"] = TELEGRAM_BOT_TOKEN
+    os.environ["DIFY_WEBHOOK_URL"] = DIFY_WEBHOOK_URL
 
 def env(name: str, default: str | None = None) -> str:
     value = os.environ.get(name, default)
@@ -75,7 +83,7 @@ def post_json(url: str, payload: dict) -> tuple[int, str]:
 
 def main() -> None:
     force_ipv4()
-
+    import_sys_var()
     token = env("TELEGRAM_BOT_TOKEN")
     webhook_url = env("DIFY_WEBHOOK_URL")
     # Short poll by default — long polling often gets reset by ISP/proxy/firewall.

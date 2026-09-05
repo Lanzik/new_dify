@@ -1,3 +1,4 @@
+import type { Tool } from '@/app/components/tools/types'
 import type { ToolNodeType, ToolVarInputs } from '../types'
 import type { InputVar } from '@/app/components/workflow/types'
 import { toast } from '@langgenius/dify-ui/toast'
@@ -19,6 +20,8 @@ import { useInvalidToolsByType } from '@/service/use-tools'
 import { useNodesReadOnly } from '../../../hooks/use-workflow'
 import { isToolAuthorizationRequired } from '../auth'
 import { normalizeJsonSchemaType } from '../output-schema-utils'
+import { filterWemessengerSendFormSchemas } from '../components/wemessenger-form-fields/utils'
+import { sanitizeWemessengerMediaToolInputs } from '../components/wemessenger-local-file/utils'
 import useCurrentToolCollection from './use-current-tool-collection'
 
 const formatDisplayType = (output: Record<string, unknown>): string => {
@@ -37,7 +40,7 @@ const useConfig = (id: string, payload: ToolNodeType) => {
    * tool_configurations: tool setting, not dynamic setting (form type = form)
    * tool_parameters: tool dynamic setting(form type = llm)
    */
-  const { provider_id, provider_type, tool_name, tool_configurations, tool_parameters } = inputs
+  const { provider_id, provider_type, provider_name, tool_name, tool_configurations, tool_parameters } = inputs
   const isBuiltIn = provider_type === CollectionType.builtIn
   const { currCollection } = useCurrentToolCollection(provider_type, provider_id)
 
@@ -58,11 +61,29 @@ const useConfig = (id: string, payload: ToolNodeType) => {
   )
 
   const currTool = useMemo(() => {
-    return currCollection?.tools.find((tool) => tool.name === tool_name)
-  }, [currCollection, tool_name])
+    const fromCollection = currCollection?.tools.find((tool) => tool.name === tool_name)
+    if (fromCollection)
+      return fromCollection
+
+    // Plugin tools (provider_type=plugin) are not in builtin/api/workflow/mcp lists.
+    // Fall back to schemas persisted on the node when the tool was added.
+    if (tool_name && inputs.paramSchemas?.length) {
+      return {
+        name: tool_name,
+        parameters: inputs.paramSchemas,
+      } as Tool
+    }
+
+    return undefined
+  }, [currCollection, inputs.paramSchemas, tool_name])
   const formSchemas = useMemo(() => {
-    return currTool ? toolParametersToFormSchemas(currTool.parameters) : []
-  }, [currTool])
+    const schemas = currTool ? toolParametersToFormSchemas(currTool.parameters) : []
+    return filterWemessengerSendFormSchemas(schemas, currTool, currCollection, {
+      name: provider_name,
+      pluginId: inputs.plugin_id,
+      pluginUniqueIdentifier: inputs.plugin_unique_identifier,
+    })
+  }, [currCollection, currTool, inputs.plugin_id, inputs.plugin_unique_identifier, provider_name])
   const toolInputVarSchema = useMemo(() => {
     return formSchemas.filter((item: any) => item.form === 'llm')
   }, [formSchemas])
@@ -118,7 +139,12 @@ const useConfig = (id: string, payload: ToolNodeType) => {
   )
 
   const formattingParameters = useCallback(() => {
-    const inputsWithDefaultValue = produce(inputs, (draft) => {
+    const sanitizedInputs = sanitizeWemessengerMediaToolInputs(inputs, {
+      name: provider_name,
+      pluginId: inputs.plugin_id,
+      pluginUniqueIdentifier: inputs.plugin_unique_identifier,
+    })
+    const inputsWithDefaultValue = produce(sanitizedInputs, (draft) => {
       if (!draft.tool_configurations || Object.keys(draft.tool_configurations).length === 0) {
         const configuredToolSettings = getConfiguredValue(
           tool_configurations,
@@ -137,7 +163,7 @@ const useConfig = (id: string, payload: ToolNodeType) => {
       }
     })
     return inputsWithDefaultValue
-  }, [inputs, toolInputVarSchema, toolSettingSchema, tool_configurations, tool_parameters])
+  }, [inputs, provider_name, toolInputVarSchema, toolSettingSchema, tool_configurations, tool_parameters])
 
   useEffect(() => {
     if (!currTool) return

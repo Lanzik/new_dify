@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Редагувати підписку",
   "subscription.list.item.noUsed": "Жодного робочого процесу не використано",
   "subscription.list.item.usedByNum": "Використовується в {{num}} робочих процесах",
+  "subscription.list.item.triggerId": "ID тригера: {{id}}",
   "subscription.list.tip": "Отримувати події через підписку",
   "subscription.listNum": "{{num}} підписки",
   "subscription.maxCount": "Макс {{num}} підписок",

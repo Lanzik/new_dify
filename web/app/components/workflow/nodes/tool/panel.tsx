@@ -66,6 +66,12 @@ const Panel: FC<NodePanelProps<ToolNodeType>> = ({ id, data }) => {
                 onChange={setInputVar}
                 currentProvider={currCollection}
                 currentTool={currTool}
+                providerHint={{
+                  name: inputs.provider_name,
+                  pluginId: inputs.plugin_id,
+                  pluginUniqueIdentifier: inputs.plugin_unique_identifier,
+                }}
+                toolNameHint={inputs.tool_name}
                 showManageInputField={!!pipelineId}
                 onManageInputField={() => setShowInputFieldPanel?.(true)}
               />
@@ -89,6 +95,14 @@ const Panel: FC<NodePanelProps<ToolNodeType>> = ({ id, data }) => {
                   schema={toolSettingSchema as any}
                   value={toolSettingValue}
                   onChange={setToolSettingValue}
+                  currentProvider={currCollection}
+                  currentTool={currTool}
+                  providerHint={{
+                    name: inputs.provider_name,
+                    pluginId: inputs.plugin_id,
+                    pluginUniqueIdentifier: inputs.plugin_unique_identifier,
+                  }}
+                  toolNameHint={inputs.tool_name}
                 />
               </OutputVars>
               <Split />

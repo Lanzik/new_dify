@@ -1,0 +1,282 @@
+{
+  "info": {
+    "name": "WeMessenger Trigger Plugin (Dify)",
+    "description": "1) Dify plugin simulate (no WeMessenger API needed)\n2) Local mock API getMe/sendMessage/setWebhook (no api.wemessenger.ir)\n3) Live API requests (need network to WeMessenger)\n\nStart mock:\n  cd templates/wemessenger-bot && pip install flask && python mock_wemessenger_api.py\n\nSet mock_api_base=http://127.0.0.1:8765",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "plugin_trigger_url",
+      "value": "http://localhost/triggers/plugin/YOUR_ENDPOINT_ID"
+    },
+    {
+      "key": "bot_token",
+      "value": "any-token-for-mock"
+    },
+    {
+      "key": "mock_api_base",
+      "value": "http://127.0.0.1:8765"
+    },
+    {
+      "key": "api_base",
+      "value": "https://api.wemessenger.ir"
+    },
+    {
+      "key": "owner_user_node",
+      "value": "3cf4ff84-8791-4f2e-97d1-3171632afa87"
+    },
+    {
+      "key": "bot_id",
+      "value": "mock_bot_id"
+    },
+    {
+      "key": "webhook_secret",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Chatbot test (receive then send)",
+      "description": "1) RECEIVE posts UpdateList to Dify plugin trigger.\n2) Workflow HTTP node should POST sendMessage to the mock (host.docker.internal:8765).\n3) SEE bot reply lists mock sendMessage memory.",
+      "item": [
+        {
+          "name": "1. RECEIVE user message (plugin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"secret_key\": \"{{webhook_secret}}\",\n  \"updates\": [\n    {\n      \"update_id\": 1,\n      \"message\": {\n        \"id\": \"1001\",\n        \"from\": {\n          \"category\": \"USER\",\n          \"node\": \"{{owner_user_node}}\",\n          \"session_id\": \"87654321-4321-4321-4321-321987654321\"\n        },\n        \"to\": {\n          \"category\": \"BOT\",\n          \"node\": \"{{bot_id}}\",\n          \"session_id\": \"*\"\n        },\n        \"text\": {\n          \"text\": \"Hello chatbot, this is the user.\"\n        }\n      }\n    }\n  ]\n}"
+            },
+            "url": "{{plugin_trigger_url}}",
+            "description": "User -> Dify. Then open Studio Logs to see received text. Workflow should call mock sendMessage."
+          }
+        },
+        {
+          "name": "2. SEE bot reply (mock list)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mock_api_base}}/_mock/messages",
+            "description": "Bot -> user (via mock). Empty [] means HTTP node did not hit the mock."
+          }
+        },
+        {
+          "name": "3. Mock health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mock_api_base}}/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Dify plugin (no WeMessenger API)",
+      "item": [
+        {
+          "name": "Simulate message (plugin Message Received)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"secret_key\": \"{{webhook_secret}}\",\n  \"updates\": [\n    {\n      \"update_id\": 1,\n      \"message\": {\n        \"id\": \"1001\",\n        \"from\": {\n          \"category\": \"USER\",\n          \"node\": \"{{owner_user_node}}\",\n          \"session_id\": \"87654321-4321-4321-4321-321987654321\"\n        },\n        \"to\": {\n          \"category\": \"BOT\",\n          \"node\": \"{{bot_id}}\",\n          \"session_id\": \"*\"\n        },\n        \"text\": {\n          \"text\": \"Hello from Postman via plugin!\"\n        }\n      }\n    }\n  ]\n}"
+            },
+            "url": "{{plugin_trigger_url}}",
+            "description": "Starts the Workflow via WeMessenger Trigger. Does not call api.wemessenger.ir.\n\nIf the workflow HTTP node still points at the real API, sendMessage inside Dify may timeout — use mock_api_base in the workflow URL for full offline."
+          }
+        },
+        {
+          "name": "Simulate group message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"secret_key\": \"{{webhook_secret}}\",\n  \"updates\": [\n    {\n      \"update_id\": 2,\n      \"message\": {\n        \"id\": \"1002\",\n        \"from\": {\n          \"category\": \"USER\",\n          \"node\": \"{{owner_user_node}}\",\n          \"session_id\": \"87654321-4321-4321-4321-321987654321\"\n        },\n        \"to\": {\n          \"category\": \"GROUP\",\n          \"node\": \"mock-group-node\",\n          \"session_id\": \"*\"\n        },\n        \"text\": {\n          \"text\": \"Hello from group via Postman\"\n        }\n      }\n    }\n  ]\n}"
+            },
+            "url": "{{plugin_trigger_url}}",
+            "description": "Group/channel style update — reply destination should be the GROUP node."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Local mock API (offline)",
+      "description": "Requires: python mock_wemessenger_api.py on port 8765",
+      "item": [
+        {
+          "name": "Mock health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mock_api_base}}/",
+            "description": "Confirms the mock server is running."
+          }
+        },
+        {
+          "name": "Mock getMe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{mock_api_base}}/v2/{{bot_token}}/getMe",
+            "description": "Same path as real Bot API. Always returns mock bot profile."
+          }
+        },
+        {
+          "name": "Mock sendMessage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": {\n    \"category\": \"USER\",\n    \"node\": \"{{owner_user_node}}\",\n    \"session_id\": \"*\"\n  },\n  \"text\": {\n    \"text\": \"Test from Postman mock sendMessage\"\n  },\n  \"packet_id\": \"postman-mock-001\"\n}"
+            },
+            "url": "{{mock_api_base}}/v2/{{bot_token}}/sendMessage",
+            "description": "Stores the message in mock memory. Check with Mock list sent messages."
+          }
+        },
+        {
+          "name": "Mock setWebhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"{{plugin_trigger_url}}\",\n  \"secret_key\": \"{{webhook_secret}}\",\n  \"should_send_message_ack_in_updates\": false,\n  \"should_send_live_location_changes_in_updates\": false\n}"
+            },
+            "url": "{{mock_api_base}}/v2/{{bot_token}}/setWebhook",
+            "description": "Mock accepts localhost URLs (real WeMessenger does not)."
+          }
+        },
+        {
+          "name": "Mock getWebhookInfo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{mock_api_base}}/v2/{{bot_token}}/getWebhookInfo"
+          }
+        },
+        {
+          "name": "Mock list sent messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mock_api_base}}/_mock/messages",
+            "description": "See every sendMessage the mock accepted (including ones from Dify if pointed here)."
+          }
+        },
+        {
+          "name": "Mock reset",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{mock_api_base}}/_mock/reset"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Live WeMessenger API (needs network)",
+      "description": "These hit https://api.wemessenger.ir — will timeout if VPN/network blocks it.",
+      "item": [
+        {
+          "name": "Live getMe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{api_base}}/v2/{{bot_token}}/getMe"
+          }
+        },
+        {
+          "name": "Live sendMessage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": {\n    \"category\": \"USER\",\n    \"node\": \"{{owner_user_node}}\",\n    \"session_id\": \"*\"\n  },\n  \"text\": {\n    \"text\": \"Test from Postman live sendMessage\"\n  },\n  \"packet_id\": \"postman-live-001\"\n}"
+            },
+            "url": "{{api_base}}/v2/{{bot_token}}/sendMessage"
+          }
+        },
+        {
+          "name": "Live setWebhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://YOUR-PUBLIC-HTTPS-URL/triggers/plugin/YOUR_ID\",\n  \"secret_key\": \"{{webhook_secret}}\",\n  \"should_send_message_ack_in_updates\": false,\n  \"should_send_live_location_changes_in_updates\": false\n}"
+            },
+            "url": "{{api_base}}/v2/{{bot_token}}/setWebhook",
+            "description": "Requires public HTTPS URL. Localhost is rejected by WeMessenger."
+          }
+        }
+      ]
+    }
+  ]
+}

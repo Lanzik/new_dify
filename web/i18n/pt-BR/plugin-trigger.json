@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Editar Assinatura",
   "subscription.list.item.noUsed": "Nenhum fluxo de trabalho usado",
   "subscription.list.item.usedByNum": "Usado por {{num}} fluxos de trabalho",
+  "subscription.list.item.triggerId": "ID do trigger: {{id}}",
   "subscription.list.tip": "Receber eventos via Assinatura",
   "subscription.listNum": "Assinaturas {{num}}",
   "subscription.maxCount": "Máximo de {{num}} assinaturas",

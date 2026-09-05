@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Uredi naročnino",
   "subscription.list.item.noUsed": "Brez uporabljenega poteka dela",
   "subscription.list.item.usedByNum": "Uporabljajo {{num}} delovni tokovi",
+  "subscription.list.item.triggerId": "ID sprožilca: {{id}}",
   "subscription.list.tip": "Prejemajte dogodke prek naročnine",
   "subscription.listNum": "{{num}} naročnine",
   "subscription.maxCount": "Največ {{num}} naročnin",

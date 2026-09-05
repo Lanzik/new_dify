@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "ویرایش اشتراک",
   "subscription.list.item.noUsed": "هیچ روند کاری استفاده نشده است",
   "subscription.list.item.usedByNum": "استفاده شده توسط {{num}} جریان‌های کاری",
+  "subscription.list.item.triggerId": "شناسه تریگر: {{id}}",
   "subscription.list.tip": "دریافت رویدادها از طریق اشتراک",
   "subscription.listNum": "اشتراک‌های {{num}}",
   "subscription.maxCount": "حداکثر {{num}} اشتراک",

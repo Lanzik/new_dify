@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Editar suscripción",
   "subscription.list.item.noUsed": "No se utilizó ningún flujo de trabajo",
   "subscription.list.item.usedByNum": "Utilizado por {{num}} flujos de trabajo",
+  "subscription.list.item.triggerId": "ID del trigger: {{id}}",
   "subscription.list.tip": "Recibir eventos mediante suscripción",
   "subscription.listNum": "suscripciones de {{num}}",
   "subscription.maxCount": "Máximo {{num}} suscripciones",

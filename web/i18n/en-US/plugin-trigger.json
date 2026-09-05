@@ -66,6 +66,7 @@
   "subscription.list.item.actions.edit.title": "Edit Subscription",
   "subscription.list.item.noUsed": "No workflow used",
   "subscription.list.item.usedByNum": "Used by {{num}} workflows",
+  "subscription.list.item.triggerId": "Trigger ID: {{id}}",
   "subscription.list.tip": "Receive events via Subscription",
   "subscription.listNum": "{{num}} subscriptions",
   "subscription.maxCount": "Max {{num}} subscriptions",

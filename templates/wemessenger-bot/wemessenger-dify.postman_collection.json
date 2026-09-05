@@ -1,0 +1,107 @@
+{
+  "info": {
+    "name": "WeMessenger Echo Bot (Dify)",
+    "description": "Test the Dify WeMessenger DSL the same way as test_we_bot.\n\n1. Import templates/wemessenger-bot/wemessenger-bot.yml in Dify Studio.\n2. Set ENV: WEMESSENGER_BOT_TOKEN, WEMESSENGER_API_BASE (default ok).\n3. Open WeMessenger Webhook node → copy URL into {{dify_webhook_url}}.\n4. Publish the workflow.\n5. Run \"Simulate incoming message (Dify webhook)\".\n\nExpected: Dify returns {\"ok\":true} and WeMessenger shows the echoed text.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "dify_webhook_url",
+      "value": "http://localhost/triggers/webhook/YOUR_WEBHOOK_ID"
+    },
+    {
+      "key": "bot_token",
+      "value": "PASTE_YOUR_BOT_TOKEN_HERE"
+    },
+    {
+      "key": "api_base",
+      "value": "https://api.wemessenger.ir"
+    },
+    {
+      "key": "owner_user_node",
+      "value": "3cf4ff84-8791-4f2e-97d1-3171632afa87"
+    },
+    {
+      "key": "bot_id",
+      "value": "farhad_bot"
+    },
+    {
+      "key": "webhook_secret",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Simulate incoming message (Dify webhook)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"secret_key\": \"{{webhook_secret}}\",\n  \"updates\": [\n    {\n      \"update_id\": 1,\n      \"message\": {\n        \"id\": \"1001\",\n        \"from\": {\n          \"category\": \"USER\",\n          \"node\": \"{{owner_user_node}}\",\n          \"session_id\": \"87654321-4321-4321-4321-321987654321\"\n        },\n        \"to\": {\n          \"category\": \"BOT\",\n          \"node\": \"{{bot_id}}\",\n          \"session_id\": \"*\"\n        },\n        \"text\": {\n          \"text\": \"Hello from Postman!\"\n        }\n      }\n    }\n  ]\n}"
+        },
+        "url": "{{dify_webhook_url}}",
+        "description": "Same UpdateList body as echo_bot /webhook.\n\nDify webhook is async: HTTP 200 {\"ok\":true} means accepted.\nCheck the workflow run log for sendMessage result."
+      }
+    },
+    {
+      "name": "getMe",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": "{{api_base}}/v2/{{bot_token}}/getMe",
+        "description": "WeMessenger method is getMe (not getMe). 403 almost always means {{bot_token}} is empty — set it on this collection, then re-send."
+      }
+    },
+    {
+      "name": "sendMessage (direct)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"to\": {\n    \"category\": \"USER\",\n    \"node\": \"{{owner_user_node}}\",\n    \"session_id\": \"*\"\n  },\n  \"text\": {\n    \"text\": \"Test from Postman sendMessage\"\n  },\n  \"packet_id\": \"postman-test-001\"\n}"
+        },
+        "url": "{{api_base}}/v2/{{bot_token}}/sendMessage",
+        "description": "Same payload shape the Dify HTTP node uses (echo_bot.send_message)."
+      }
+    },
+    {
+      "name": "setWebhook",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"{{dify_webhook_url}}\",\n  \"secret_key\": \"{{webhook_secret}}\",\n  \"should_send_message_ack_in_updates\": false,\n  \"should_send_live_location_changes_in_updates\": false\n}"
+        },
+        "url": "{{api_base}}/v2/{{bot_token}}/setWebhook",
+        "description": "Register the Dify trigger URL. WeMessenger requires public HTTPS (not localhost)."
+      }
+    }
+  ]
+}
