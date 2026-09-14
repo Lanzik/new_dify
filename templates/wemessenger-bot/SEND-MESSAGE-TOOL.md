@@ -13,7 +13,7 @@ templates/wemessenger-bot/wemessenger-0.0.9.difypkg
 
 | Tool | Purpose |
 |------|---------|
-| **Send Text Message** | Plain text only (`send_message`) |
+| **Send Text Message** | Plain text / Markdown; optional reply or inline keyboard (visual builder in Settings) |
 | **Send Form** | Interactive forms with field builder |
 | **Send Buttons** | Quick-reply buttons |
 | **Send Picture** | Image file (`type=image`) |
@@ -42,8 +42,11 @@ Authorize credentials:
 
 | Param | Value |
 |-------|--------|
-| text | reply text |
+| text | reply text (Markdown supported) |
 | to_node | `{{#Message Received.to_node#}}` |
+| Keyboard markup | Settings → pick **Reply keyboard** or **Inline keyboard**, add rows/buttons (no JSON) |
+
+### Option B — Manual file server UUID
 | to_category | `USER` |
 | session_id | `*` |
 

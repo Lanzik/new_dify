@@ -269,4 +269,35 @@ describe('tool/tool-form/item', () => {
     expect(screen.queryByTestId('form-input-item')).not.toBeInTheDocument()
     expect(screen.getByTestId('local-file-uploader')).toBeInTheDocument()
   })
+
+  it('should render the WeMessenger keyboard markup builder for send_message settings', () => {
+    render(
+      <ToolFormItem
+        readOnly={false}
+        nodeId="tool-node"
+        schema={createSchema({
+          name: 'message_markup_json',
+          variable: 'message_markup_json',
+          label: {
+            en_US: 'Keyboard markup',
+            zh_Hans: 'Keyboard markup',
+          },
+          type: FormTypeEnum.textInput,
+          tooltip: {
+            en_US: 'Optional reply or inline keyboard.',
+            zh_Hans: 'Optional reply or inline keyboard.',
+          },
+        })}
+        value={{}}
+        onChange={vi.fn()}
+        currentTool={{ name: 'send_message' } as any}
+        providerHint={{ name: 'wemessenger' }}
+      />,
+    )
+
+    expect(screen.queryByTestId('form-input-item')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('workflow.nodes.tool.wemessengerKeyboardMarkup.mode'),
+    ).toBeInTheDocument()
+  })
 })

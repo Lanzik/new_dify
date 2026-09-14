@@ -1,0 +1,19 @@
+# Copy to sync-to-server.conf and fill in values:
+#   cp sync-to-server.conf.example sync-to-server.conf
+# sync-to-server.conf is gitignored — do not commit passwords.
+
+SERVER_IP="10.0.0.50"
+SERVER_USER="fa.ghanbari"
+SERVER_PASS="CHANGE_ME"
+SERVER_PATH="/home/fa.ghanbari/new_dify"
+
+# If SERVER_USER is not root and docker/ is root-owned, keep USE_SUDO=1.
+# User must be allowed to sudo (same login password is used).
+USE_SUDO=1
+
+# Optional toggles (1=yes, 0=no)
+SYNC_FILES=1
+SYNC_DB=1
+SYNC_VOLUMES=1
+SYNC_IMAGES=0
+RESTART_SERVICES=1

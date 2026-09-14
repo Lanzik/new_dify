@@ -16,6 +16,8 @@ import {
   type WemessengerProviderHint,
   isWemessengerSendFormFieldsParameter,
 } from '../wemessenger-form-fields/utils'
+import WemessengerKeyboardMarkupEditor from '../wemessenger-keyboard-markup'
+import { isWemessengerMessageMarkupParameter } from '../wemessenger-keyboard-markup/utils'
 import WemessengerLocalFileUploader from '../wemessenger-local-file'
 import { isWemessengerLocalFileParameter } from '../wemessenger-local-file/utils'
 
@@ -106,6 +108,12 @@ const ToolFormItem: FC<Props> = ({
     providerHint,
     toolNameHint,
   )
+  const useWemessengerKeyboardMarkupEditor = isWemessengerMessageMarkupParameter(
+    schema,
+    currentTool,
+    currentProvider,
+    providerHint,
+  )
 
   return (
     <div className="space-y-0.5 py-1">
@@ -126,7 +134,7 @@ const ToolFormItem: FC<Props> = ({
               {tooltip[language] || tooltip.en_US}
             </Infotip>
           )}
-          {showSchemaButton && !useWemessengerFormFieldsEditor && (
+          {showSchemaButton && !useWemessengerFormFieldsEditor && !useWemessengerKeyboardMarkupEditor && (
             <>
               <div className="mr-0.5 ml-1 system-xs-regular text-text-quaternary">·</div>
               <Button
@@ -158,6 +166,8 @@ const ToolFormItem: FC<Props> = ({
             currentTool ?? (toolNameHint ? { name: toolNameHint } : undefined)
           }
         />
+      ) : useWemessengerKeyboardMarkupEditor ? (
+        <WemessengerKeyboardMarkupEditor readOnly={readOnly} value={value} onChange={onChange} />
       ) : (
         <FormInputItem
           readOnly={readOnly}
